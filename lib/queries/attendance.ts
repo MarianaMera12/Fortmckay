@@ -54,6 +54,31 @@ export async function listRecentActivity(limit = 10): Promise<AttendanceWithMemb
   return (data ?? []) as unknown as AttendanceWithMember[];
 }
 
+export const CHECK_ACTIVITY_PAGE_SIZE = 15;
+
+export async function listCheckActivityPage(
+  page = 0,
+  signal?: AbortSignal
+): Promise<{ rows: AttendanceWithMember[]; total: number; page: number }> {
+  const supabase: SupabaseClient<Database> = createClient();
+  const offset = page * CHECK_ACTIVITY_PAGE_SIZE;
+  const query = supabase
+    .from("attendance")
+    .select(WITH_MEMBER, { count: "exact" })
+    .order("check_in", { ascending: false })
+    .order("id", { ascending: false })
+    .range(offset, offset + CHECK_ACTIVITY_PAGE_SIZE - 1);
+
+  const { data, error, count } = await (signal ? query.abortSignal(signal) : query);
+  // A later page may disappear if attendance records are removed between requests.
+  if (error?.code === "PGRST103" && page > 0) {
+    return listCheckActivityPage(0, signal);
+  }
+  if (error) throw error;
+  if (data === null || count === null) throw new Error("Check activity response is incomplete.");
+  return { rows: data, total: count, page };
+}
+
 /** Open (not checked out) attendance row ids keyed by member id. */
 export async function getOpenSessions(memberIds: string[]): Promise<Record<string, string>> {
   if (memberIds.length === 0) return {};
@@ -84,6 +109,7 @@ export async function checkOut(attendanceId: string): Promise<void> {
   const { error } = await supabase
     .from("attendance")
     .update({ check_out: new Date().toISOString() })
-    .eq("id", attendanceId);
+    .eq("id", attendanceId)
+    .is("check_out", null);
   if (error) throw error;
 }

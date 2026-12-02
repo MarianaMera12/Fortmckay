@@ -16,15 +16,21 @@ export default function LoginPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) {
-      setError("Incorrect email or password.");
-      return;
+    try {
+      const { error } = await createClient().auth.signInWithPassword({ email, password });
+      if (error) {
+        setError("Incorrect email or password.");
+        setBusy(false);
+        return;
+      }
+      router.push("/admin");
+    } catch {
+      setError("Could not sign in. Please try again.");
+      setBusy(false);
     }
-    router.push("/admin");
   }
 
   return (
@@ -59,11 +65,18 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {error && <p className="mt-3 text-[13.5px] text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-[13.5px] text-danger">{error}</p>}
 
-        <Button type="submit" disabled={busy} className="mt-6 w-full">
-          {busy ? "Signing in…" : "Sign in"}
+        <Button type="submit" disabled={busy} className="mt-6 flex w-full items-center justify-center gap-2">
+          {busy && (
+            <span
+              aria-hidden="true"
+              className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin"
+            />
+          )}
+          <span>{busy ? "Signing in…" : "Sign in"}</span>
         </Button>
+        <p role="status" className="sr-only">{busy && "Signing in…"}</p>
       </form>
     </div>
   );
