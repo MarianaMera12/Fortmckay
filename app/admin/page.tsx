@@ -132,7 +132,18 @@ export default function DashboardPage() {
 
         <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
           <Card>
-            <CardTitle>Recent check-ins</CardTitle>
+            <CardTitle>
+              <span className="flex justify-around gap-2">
+                <span className="justify-start flex ">
+                Recent check-ins
+                </span>
+                <span>
+                <a href="/admin/checkin" className="underline text-blue-500 hover:text-blue-700">
+                  All check-ins
+                </a>
+                </span>
+              </span>
+            </CardTitle>
             {attendanceError && (
               <p className="mb-3 text-[13.5px] text-danger">{attendanceError}</p>
             )}

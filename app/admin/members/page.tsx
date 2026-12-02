@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { MemberAttendanceHistoryModal } from "@/components/admin/MemberAttendanceHistoryModal";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MemberFormModal } from "@/components/admin/MemberFormModal";
 import { ViewConsentModal } from "@/components/admin/ViewConsentModal";
@@ -29,6 +30,7 @@ export default function MembersPage() {
   const [editing, setEditing] = useState<Member | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [viewingConsent, setViewingConsent] = useState<Member | null>(null);
+  const [viewingAttendance, setViewingAttendance] = useState<Member | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
@@ -123,6 +125,15 @@ export default function MembersPage() {
                   </td>
                   <td className="py-3 text-right">
                     <span className="inline-flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setViewingAttendance(m)}
+                        title="View Attendance History"
+                        aria-label="View Attendance History"
+                        aria-haspopup="dialog"
+                      >
+                        🕘
+                      </button>
                       <button onClick={() => setViewingConsent(m)} title="View consent">
                         📄
                       </button>
@@ -193,6 +204,11 @@ export default function MembersPage() {
         open={!!viewingConsent}
         member={viewingConsent}
         onClose={() => setViewingConsent(null)}
+      />
+
+      <MemberAttendanceHistoryModal
+        member={viewingAttendance}
+        onClose={() => setViewingAttendance(null)}
       />
     </>
   );
