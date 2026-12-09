@@ -9,6 +9,7 @@ const NAV = [
   { href: "/admin/members", label: "Members", icon: "◍" },
   { href: "/admin/checkin", label: "Check-in", icon: "⇥" },
   { href: "/admin/calendar", label: "Calendar", icon: "▤" },
+  { href: "/admin/golf", label: "Golf", icon: "◎" },
 ] as const;
 
 export function Sidebar({ email }: { email: string }) {

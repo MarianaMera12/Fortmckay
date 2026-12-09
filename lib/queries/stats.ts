@@ -57,7 +57,8 @@ export async function getDashboardStats(
       .lt("check_in", chartEnd.toISOString()),
     supabase
       .from("reservations")
-      .select("class_id, classes(name)")
+      .select("class_id, classes!inner(name, kind)")
+      .eq("classes.kind", "gym")
       .eq("status", "confirmed")
       .gte("created_at", addDays(now, -30).toISOString()),
   ]);

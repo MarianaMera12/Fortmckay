@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import type { ClassInput, ClassWithCount, GymClass, Reservation } from "@/lib/types";
+import type { ClassInput, ClassKind, ClassWithCount, GymClass, Reservation } from "@/lib/types";
 import { addDays, toISODate } from "@/lib/utils";
 
 /**
@@ -8,7 +8,7 @@ import { addDays, toISODate } from "@/lib/utils";
  * so an embedded count is always 0 for them. The view exposes only the
  * aggregate, never personal data, and is readable by anon and staff alike.
  */
-async function withCounts(rows: GymClass[]): Promise<ClassWithCount[]> {
+export async function withCounts(rows: GymClass[]): Promise<ClassWithCount[]> {
   if (rows.length === 0) return [];
   const supabase = createClient();
   const { data, error } = await supabase
@@ -28,12 +28,19 @@ async function withCounts(rows: GymClass[]): Promise<ClassWithCount[]> {
   return rows.map((row) => ({ ...row, reserved: reservedById.get(row.id) ?? 0 }));
 }
 
-/** All classes for the week starting at `weekStart` (Monday), with reservation counts. */
-export async function listWeekClasses(weekStart: Date): Promise<ClassWithCount[]> {
+/**
+ * All classes of one kind for the week starting at `weekStart` (Monday), with
+ * reservation counts. Defaults to gym so existing screens never show golf slots.
+ */
+export async function listWeekClasses(
+  weekStart: Date,
+  kind: ClassKind = "gym"
+): Promise<ClassWithCount[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("classes")
     .select("*")
+    .eq("kind", kind)
     .gte("date", toISODate(weekStart))
     .lte("date", toISODate(addDays(weekStart, 6)))
     .order("date", { ascending: true })
@@ -42,11 +49,15 @@ export async function listWeekClasses(weekStart: Date): Promise<ClassWithCount[]
   return withCounts((data ?? []) as GymClass[]);
 }
 
-export async function listClassesForDate(date: Date): Promise<ClassWithCount[]> {
+export async function listClassesForDate(
+  date: Date,
+  kind: ClassKind = "gym"
+): Promise<ClassWithCount[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("classes")
     .select("*")
+    .eq("kind", kind)
     .eq("date", toISODate(date))
     .order("start_time", { ascending: true });
   if (error) throw error;

@@ -26,8 +26,12 @@ export interface AttendanceWithMember extends Attendance {
   members: Pick<Member, "id" | "first_name" | "last_name" | "phone" | "member_id"> | null;
 }
 
+/** 'gym' = fitness class, 'golf' = golf simulator slot (same table, see migration 0007). */
+export type ClassKind = "gym" | "golf";
+
 export interface GymClass {
   id: string;
+  kind: ClassKind;
   name: string;
   instructor: string;
   date: string;        // YYYY-MM-DD
@@ -77,6 +81,8 @@ export interface Consent {
 }
 
 export interface ClassInput {
+  /** Omit for gym classes (the column defaults to 'gym'). */
+  kind?: ClassKind;
   name: string;
   instructor: string;
   date: string;
