@@ -2,11 +2,12 @@
 
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "blue" | "gold" | "ghost" | "danger";
+type Variant = "primary" | "blue" | "navy" | "gold" | "ghost" | "danger";
 
 const styles: Record<Variant, string> = {
   primary: "bg-ink text-white hover:bg-black",
   blue: "bg-blue text-white hover:brightness-95",
+  navy: "bg-[#1d3858] text-white hover:bg-[#284b71]",
   gold: "bg-gold text-white hover:brightness-95",
   ghost: "border border-black/10 bg-white text-ink hover:bg-black/5",
   danger: "bg-danger text-white hover:brightness-95",

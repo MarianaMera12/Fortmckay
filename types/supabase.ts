@@ -1,57 +1,9 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+// Generated from the migrated PostgreSQL public schema.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  __InternalSupabase: { PostgrestVersion: "14.5" };
   public: {
     Tables: {
-      members: {
-        Row: {
-          id: string;
-          first_name: string;
-          last_name: string;
-          phone: string;
-          email: string | null;
-          membership_status: "active" | "paused" | "inactive";
-          member_id: string | null;
-          address: string | null;
-          medical_info: string | null;
-          has_consent: boolean;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          first_name: string;
-          last_name: string;
-          phone: string;
-          email?: string | null;
-          membership_status?: "active" | "paused" | "inactive";
-          member_id?: string | null;
-          address?: string | null;
-          medical_info?: string | null;
-          has_consent?: boolean;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          first_name?: string;
-          last_name?: string;
-          phone?: string;
-          email?: string | null;
-          membership_status?: "active" | "paused" | "inactive";
-          member_id?: string | null;
-          address?: string | null;
-          medical_info?: string | null;
-          has_consent?: boolean;
-          created_at?: string;
-        };
-        Relationships: [];
-      };
       attendance: {
         Row: {
           id: string;
@@ -84,6 +36,7 @@ export type Database = {
       classes: {
         Row: {
           id: string;
+          kind: string;
           name: string;
           instructor: string;
           date: string;
@@ -94,6 +47,7 @@ export type Database = {
         };
         Insert: {
           id?: string;
+          kind?: string;
           name: string;
           instructor: string;
           date: string;
@@ -104,12 +58,183 @@ export type Database = {
         };
         Update: {
           id?: string;
+          kind?: string;
           name?: string;
           instructor?: string;
           date?: string;
           start_time?: string;
           end_time?: string;
           capacity?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      consents: {
+        Row: {
+          id: string;
+          member_id: string;
+          accepted_at: string;
+        };
+        Insert: {
+          id?: string;
+          member_id: string;
+          accepted_at?: string;
+        };
+        Update: {
+          id?: string;
+          member_id?: string;
+          accepted_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "consents_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      golf_members: {
+        Row: {
+          id: string;
+          first_name: string;
+          last_name: string;
+          phone: string;
+          email: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          first_name: string;
+          last_name: string;
+          phone: string;
+          email: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          first_name?: string;
+          last_name?: string;
+          phone?: string;
+          email?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      golf_reservations: {
+        Row: {
+          id: string;
+          golf_member_id: string;
+          resource_id: string;
+          name: string;
+          phone: string;
+          email: string;
+          players_count: number;
+          holes_count: number;
+          start_at: string;
+          end_at: string;
+          status: Database["public"]["Enums"]["golf_reservation_status"];
+          source: string;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+          cancelled_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          golf_member_id: string;
+          resource_id: string;
+          name: string;
+          phone: string;
+          email: string;
+          players_count: number;
+          holes_count: number;
+          start_at: string;
+          end_at: string;
+          status?: Database["public"]["Enums"]["golf_reservation_status"];
+          source: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          cancelled_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          golf_member_id?: string;
+          resource_id?: string;
+          name?: string;
+          phone?: string;
+          email?: string;
+          players_count?: number;
+          holes_count?: number;
+          start_at?: string;
+          end_at?: string;
+          status?: Database["public"]["Enums"]["golf_reservation_status"];
+          source?: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          cancelled_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "golf_reservations_golf_member_id_fkey";
+            columns: ["golf_member_id"];
+            isOneToOne: false;
+            referencedRelation: "golf_members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "golf_reservations_resource_id_fkey";
+            columns: ["resource_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      members: {
+        Row: {
+          id: string;
+          first_name: string;
+          last_name: string;
+          phone: string;
+          email: string | null;
+          membership_status: string;
+          member_id: string | null;
+          date_of_birth: string | null;
+          address: string | null;
+          medical_info: string | null;
+          has_consent: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          first_name: string;
+          last_name: string;
+          phone: string;
+          email?: string | null;
+          membership_status?: string;
+          member_id?: string | null;
+          date_of_birth?: string | null;
+          address?: string | null;
+          medical_info?: string | null;
+          has_consent?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          first_name?: string;
+          last_name?: string;
+          phone?: string;
+          email?: string | null;
+          membership_status?: string;
+          member_id?: string | null;
+          date_of_birth?: string | null;
+          address?: string | null;
+          medical_info?: string | null;
+          has_consent?: boolean;
           created_at?: string;
         };
         Relationships: [];
@@ -121,7 +246,7 @@ export type Database = {
           name: string;
           phone: string;
           email: string;
-          status: "confirmed" | "cancelled";
+          status: string;
           created_at: string;
         };
         Insert: {
@@ -130,7 +255,7 @@ export type Database = {
           name: string;
           phone: string;
           email: string;
-          status?: "confirmed" | "cancelled";
+          status?: string;
           created_at?: string;
         };
         Update: {
@@ -139,7 +264,7 @@ export type Database = {
           name?: string;
           phone?: string;
           email?: string;
-          status?: "confirmed" | "cancelled";
+          status?: string;
           created_at?: string;
         };
         Relationships: [
@@ -152,14 +277,132 @@ export type Database = {
           },
         ];
       };
+      resources: {
+        Row: {
+          id: string;
+          name: string;
+          description: string | null;
+          capacity: number;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          description?: string | null;
+          capacity: number;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          description?: string | null;
+          capacity?: number;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       class_availability: {
-        Row: { class_id: string; capacity: number; reserved: number };
+        Row: {
+          class_id: string | null;
+          capacity: number | null;
+          reserved: number | null;
+        };
         Relationships: [];
       };
     };
     Functions: {
+      admin_create_golf_reservation: {
+        Args: {
+          p_resource_id: string;
+          p_start_at: string;
+          p_holes_count: number;
+          p_players_count: number;
+          p_member_id?: string;
+          p_first_name?: string;
+          p_last_name?: string;
+          p_phone?: string;
+          p_email?: string;
+        };
+        Returns: string;
+      };
+      admin_golf_reservations_on_date: {
+        Args: {
+          p_date: string;
+        };
+        Returns: Database["public"]["Tables"]["golf_reservations"]["Row"][];
+      };
+      admin_search_golf_members: {
+        Args: {
+          p_search: string;
+        };
+        Returns: Database["public"]["Tables"]["golf_members"]["Row"][];
+      };
+      admin_set_golf_reservation_status: {
+        Args: {
+          p_id: string;
+          p_updated_at: string;
+          p_status: Database["public"]["Enums"]["golf_reservation_status"];
+        };
+        Returns: undefined;
+      };
+      admin_update_golf_reservation: {
+        Args: {
+          p_id: string;
+          p_updated_at: string;
+          p_resource_id: string;
+          p_start_at: string;
+          p_holes_count: number;
+          p_players_count: number;
+        };
+        Returns: undefined;
+      };
+      create_golf_reservation: {
+        Args: {
+          p_resource_id: string;
+          p_start_at: string;
+          p_holes_count: number;
+          p_players_count: number;
+          p_first_name: string;
+          p_last_name: string;
+          p_phone: string;
+          p_email: string;
+        };
+        Returns: string;
+      };
+      golf_availability: {
+        Args: {
+          p_date: string;
+          p_resource_id: string;
+          p_holes_count: number;
+          p_players_count: number;
+          p_exclude_id?: string;
+        };
+        Returns: {
+          start_at: string;
+          end_at: string;
+          state: string;
+        }[];
+      };
+      is_golf_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      list_golf_resources: {
+        Args: {
+          p_id?: string;
+        };
+        Returns: {
+          id: string;
+          name: string;
+          description: string;
+          capacity: number;
+        }[];
+      };
       reserve_class: {
         Args: {
           p_class_id: string;
@@ -170,7 +413,9 @@ export type Database = {
         Returns: undefined;
       };
     };
-    Enums: Record<string, never>;
+    Enums: {
+      golf_reservation_status: "confirmed" | "in_progress" | "completed" | "cancelled" | "no_show";
+    };
     CompositeTypes: Record<string, never>;
   };
 };

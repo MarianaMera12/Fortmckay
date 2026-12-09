@@ -1,16 +1,6 @@
 import { GolfReservationsDashboard } from "@/components/admin/GolfReservationsDashboard";
-import { sampleGolfDashboardBookings } from "@/lib/golf-dashboard";
+import { golfDate } from "@/lib/golf";
 
 export default function GolfDashboardPage() {
-  const today = new Intl.DateTimeFormat("en-CA", {
-    dateStyle: "short",
-    timeZone: "America/Edmonton",
-  }).format(new Date());
-
-  return (
-    <GolfReservationsDashboard
-      today={today}
-      initialBookings={sampleGolfDashboardBookings(today)}
-    />
-  );
+  return <GolfReservationsDashboard today={golfDate.format(new Date())} />;
 }

@@ -1,4 +1,4 @@
-import { MemberDirectory } from "@/components/admin/MemberDirectory";
+import { GolfMemberDirectory } from "@/components/admin/GolfMemberDirectory";
 import { PageHeader } from "@/components/admin/PageHeader";
 
 export default function GolfMembersPage() {
@@ -6,10 +6,10 @@ export default function GolfMembersPage() {
     <>
       <PageHeader
         title="Member"
-        subtitle="Manage the shared community member directory."
+        subtitle="Manage Golf members and view their simulator reservations."
         showGymOccupancy={false}
       />
-      <MemberDirectory />
+      <GolfMemberDirectory />
     </>
   );
 }

@@ -81,9 +81,7 @@ export function ReserveModal({
             {gymClass.name} — {gymClass.date} at {formatTime(gymClass.start_time)}.
           </p>
           <p className="max-w-xs text-[13.5px] text-black/50">
-            {gymClass.kind === "golf"
-              ? "Need to change plans? Use “Manage my booking” on this page with the same email and phone."
-              : "You don't need to book again. See you there!"}
+            You don&apos;t need to book again. See you there!
           </p>
           <Button className="mt-2" onClick={onReserved}>
             Done
@@ -97,11 +95,7 @@ export function ReserveModal({
     <Modal
       open
       title="Reserve your spot"
-      subtitle={
-        gymClass.kind === "golf"
-          ? `Golf simulator · ${gymClass.name} · ${gymClass.date} · ${formatTime(gymClass.start_time)} – ${formatTime(gymClass.end_time)}`
-          : `${gymClass.name} · ${formatTime(gymClass.start_time)} · ${gymClass.instructor}`
-      }
+      subtitle={`${gymClass.name} · ${formatTime(gymClass.start_time)} · ${gymClass.instructor}`}
       onClose={onClose}
     >
       <div className="flex flex-col gap-3.5">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 interface FieldProps {
   label: string;
   value: string;
@@ -7,20 +9,30 @@ interface FieldProps {
   placeholder?: string;
   type?: "text" | "email" | "tel" | "date" | "time" | "number" | "password";
   min?: string;
+  required?: boolean;
+  autoComplete?: string;
+  error?: string;
 }
 
-export function Field({ label, value, onChange, placeholder, type = "text", min }: FieldProps) {
+export function Field({ label, value, onChange, placeholder, type = "text", min, required, autoComplete, error }: FieldProps) {
+  const errorId = useId();
   return (
     <label className="flex flex-col gap-1.5 text-[13.5px] text-black/55">
-      {label}
+      <span id={`${errorId}-label`}>{label}{required && <span aria-hidden> *</span>}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         min={min}
-        className="min-h-[44px] rounded-xl border border-black/10 bg-cream px-3 text-[15px] text-ink outline-none focus:border-blue"
+        required={required}
+        autoComplete={autoComplete}
+        aria-labelledby={`${errorId}-label`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className="min-h-[44px] min-w-0 rounded-xl border border-black/10 bg-cream px-3 text-[15px] text-ink outline-none focus:border-blue aria-[invalid=true]:border-danger"
       />
+      {error && <span id={errorId} className="text-sm text-danger">{error}</span>}
     </label>
   );
 }

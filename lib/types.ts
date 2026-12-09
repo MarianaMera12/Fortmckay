@@ -26,8 +26,8 @@ export interface AttendanceWithMember extends Attendance {
   members: Pick<Member, "id" | "first_name" | "last_name" | "phone" | "member_id"> | null;
 }
 
-/** 'gym' = fitness class, 'golf' = golf simulator slot (same table, see migration 0007). */
-export type ClassKind = "gym" | "golf";
+/** Retained for compatibility with the existing gym class filters. */
+export type ClassKind = "gym";
 
 export interface GymClass {
   id: string;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ReserveModal } from "@/components/community/ReserveModal";
 import { Button } from "@/components/ui/Button";
 import { listWeekClasses } from "@/lib/queries/classes";
-import type { ClassKind, ClassWithCount } from "@/lib/types";
+import type { ClassWithCount } from "@/lib/types";
 import {
   DAY_NAMES,
   MONTHS,
@@ -15,15 +15,7 @@ import {
   weekLabel,
 } from "@/lib/utils";
 
-export function PublicSchedule({
-  kind = "gym",
-  reloadKey = 0,
-}: {
-  kind?: ClassKind;
-  /** Bump to make the schedule refetch (e.g. after a booking was changed elsewhere). */
-  reloadKey?: number;
-}) {
-  const isGolf = kind === "golf";
+export function PublicSchedule() {
   const [offset, setOffset] = useState(0);
   const [classes, setClasses] = useState<ClassWithCount[]>([]);
   const [selected, setSelected] = useState<ClassWithCount | null>(null);
@@ -34,9 +26,8 @@ export function PublicSchedule({
   );
 
   const load = useCallback(() => {
-    listWeekClasses(weekStart, kind).then(setClasses).catch(() => setClasses([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [weekStart, kind, reloadKey]);
+    listWeekClasses(weekStart).then(setClasses).catch(() => setClasses([]));
+  }, [weekStart]);
 
   useEffect(load, [load]);
 
@@ -86,20 +77,15 @@ export function PublicSchedule({
                   <li key={c.id} className="rounded-xl border border-black/5 p-3.5">
                     <p className="text-base font-medium">{c.name}</p>
                     <p className="mt-0.5 text-[13.5px] text-black/50">
-                      {formatTime(c.start_time)} – {formatTime(c.end_time)}
-                      {!isGolf && ` · ${c.instructor}`}
+                      {formatTime(c.start_time)} – {formatTime(c.end_time)} · {c.instructor}
                     </p>
                     <div className="mt-3 flex items-center justify-between gap-2.5">
                       <span className={`text-[13px] ${past ? "text-black/40" : full ? "text-danger" : "text-ok"}`}>
                         {past
-                          ? isGolf ? "Session ended" : "Class ended"
+                          ? "Class ended"
                           : full
-                          ? isGolf
-                            ? `Session full · ${c.reserved}/${c.capacity} players`
-                            : `Class full · ${c.reserved}/${c.capacity}`
-                          : isGolf
-                          ? `${c.reserved}/${c.capacity} players · ${c.capacity - c.reserved} ${c.capacity - c.reserved === 1 ? "spot" : "spots"} left`
-                          : `${c.reserved}/${c.capacity} reserved · ${c.capacity - c.reserved} left`}
+                            ? `Class full · ${c.reserved}/${c.capacity}`
+                            : `${c.reserved}/${c.capacity} reserved · ${c.capacity - c.reserved} left`}
                       </span>
                       <Button
                         variant="gold"
@@ -114,7 +100,7 @@ export function PublicSchedule({
               })}
               {d.items.length === 0 && (
                 <li className="py-2 text-[13.5px] text-black/35">
-                  {isGolf ? "No sessions available." : "No classes scheduled."}
+                  No classes scheduled.
                 </li>
               )}
             </ul>

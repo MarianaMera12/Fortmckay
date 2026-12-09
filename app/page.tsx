@@ -6,7 +6,7 @@ const SERVICES = [
     id: "golf",
     title: "Indoor Golf Experience",
     category: "Simulator & Tee Times",
-    description: "Practice your swing year-round. Book a 2- or 4-hour simulator session for up to four players.",
+    description: "Practice your swing year-round. Book a 90-minute or 3-hour simulator session for up to four players.",
     note: "Choose a 9-hole or 18-hole session",
     action: "Reserve a Golf Bay",
     icon: "◎",

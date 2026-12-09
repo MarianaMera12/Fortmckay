@@ -11,7 +11,7 @@ export default function GymSchedulePage() {
         <p className="mt-2 max-w-xl text-base text-black/50">
           Reserve a spot in any class — no account needed. Just your name, phone and email.
         </p>
-        <PublicSchedule kind="gym" />
+        <PublicSchedule />
       </main>
     </div>
   );
