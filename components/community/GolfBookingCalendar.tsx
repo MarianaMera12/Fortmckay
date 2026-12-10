@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -32,21 +33,22 @@ export function GolfBookingCalendar({ today, selected, onSelect, closed }: {
   return (
     <Card className="p-4 sm:p-5">
       <h2 className="sr-only">Choose a date</h2>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 sm:gap-4">
+      <div className="mb-4 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-4">
           <Button variant="ghost" type="button" aria-label="Previous month" disabled={month === currentMonth}
-            className="w-11 px-0 text-lg" onClick={() => navigate(-1)}>‹</Button>
-          <p className="min-w-[7rem] text-center font-semibold sm:min-w-[9rem]" aria-live="polite">
+            className="w-11 !px-0" onClick={() => navigate(-1)}><ChevronLeft size={18} aria-hidden /></Button>
+          <p className="min-w-[6.5rem] text-center text-sm font-semibold sm:min-w-[9rem] sm:text-base" aria-live="polite">
             {monthLabel.format(first)}
           </p>
           <Button variant="ghost" type="button" aria-label="Next month"
-            className="w-11 px-0 text-lg" onClick={() => navigate(1)}>›</Button>
+            className="w-11 !px-0" onClick={() => navigate(1)}><ChevronRight size={18} aria-hidden /></Button>
         </div>
-        <Button variant="ghost" type="button" className="px-3 text-sm" onClick={() => {
+        <Button variant="ghost" type="button" aria-label="Today" className="min-w-11 px-3 text-sm" onClick={() => {
           setMonth(currentMonth);
           if (!closed) onSelect(today);
         }}>
-          Today
+          <CalendarDays size={18} aria-hidden />
+          <span className="hidden sm:inline">Today</span>
         </Button>
       </div>
       <div className="grid grid-cols-7 gap-1.5 sm:gap-2" aria-label="Reservation calendar">

@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 export default function GolfSimulatorPage() {
   return (
     <div className="min-h-screen bg-cream">
-      <PublicHeader compact />
+      <PublicHeader />
 
-      <main className="mx-auto max-w-6xl px-3 py-8 sm:px-6 sm:py-12 md:px-10 lg:px-12">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <GolfBooking today={golfDate.format(new Date())} />
       </main>
     </div>

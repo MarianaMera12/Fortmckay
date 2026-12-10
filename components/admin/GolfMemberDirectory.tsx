@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { GolfContactFields } from "@/components/community/GolfBookingFields";
+import { RowAction } from "@/components/admin/RowAction";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
@@ -152,9 +153,15 @@ export function GolfMemberDirectory() {
                     <tr key={member.id} className="border-t border-black/10">
                       <td className="py-3 pr-4">{member.first_name} {member.last_name}</td>
                       <td className="py-3 pr-4">{member.phone}<span className="block text-black/60">{member.email}</span></td>
-                      <td className="space-x-3 py-3">
-                        <button className="underline" onClick={() => setEditor({ member })}>Edit</button>
-                        <button className="underline" onClick={() => setHistoryId(member.id)}>History</button>
+                      <td className="py-3">
+                        <div className="flex flex-wrap gap-2">
+                          <RowAction aria-label={`Edit ${member.first_name} ${member.last_name}`} onClick={() => setEditor({ member })}>
+                            Edit
+                          </RowAction>
+                          <RowAction variant="secondary" aria-label={`History of ${member.first_name} ${member.last_name}`} onClick={() => setHistoryId(member.id)}>
+                            History
+                          </RowAction>
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -68,7 +69,7 @@ export function ReserveModal({
       <Modal open title="Reservation confirmed" onClose={onReserved}>
         <div className="flex flex-col items-center gap-3.5 py-3 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold text-2xl text-white">
-            ✓
+            <Check size={28} aria-hidden />
           </span>
           <p className="max-w-xs text-lg font-medium">Your spot is saved.</p>
           <p className="max-w-xs text-[15.5px] text-black/70">
@@ -80,6 +81,7 @@ export function ReserveModal({
               : "We couldn't send a confirmation email, but your spot is still reserved."}
           </p>
           <Button className="mt-2" onClick={onReserved}>
+            <Check size={18} aria-hidden />
             Done
           </Button>
         </div>
@@ -118,9 +120,11 @@ export function ReserveModal({
 
       <div className="mt-6 flex gap-3">
         <Button variant="ghost" className="flex-1" disabled={busy} onClick={onClose}>
+          <X size={18} aria-hidden />
           Cancel
         </Button>
         <Button className="flex-1" disabled={busy} onClick={() => void submit()}>
+          <Check size={18} className="shrink-0" aria-hidden />
           {busy ? "Reserving…" : "Confirm reservation"}
         </Button>
       </div>

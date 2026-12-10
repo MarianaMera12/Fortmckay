@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Pencil, RefreshCw } from "lucide-react";
 import { GolfMemberHistory } from "@/components/admin/GolfMemberDirectory";
+import { GolfReservationEditor } from "@/components/admin/GolfReservationEditor";
+import { RowAction } from "@/components/admin/RowAction";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -206,13 +209,23 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
                           {GOLF_STATUS_LABELS[booking.status]}
                         </span>
                       </td>
-                      <td className="space-x-3 px-2 py-3">
-                        {booking.status === "confirmed" && (
-                          <button className="underline" onClick={() => setEditor({ booking })}>Edit</button>
-                        )}
-                        {GOLF_STATUS_TRANSITIONS[booking.status].length > 0 && (
-                          <button className="underline" onClick={() => setStatusBooking(booking)}>Status</button>
-                        )}
+                      <td className="px-2 py-3">
+                        <div className="flex flex-wrap gap-2">
+                          {booking.status === "confirmed" && (
+                            <RowAction
+                              aria-label={`Edit reservation for ${booking.name}`} onClick={() => setEditor({ booking })}>
+                              <Pencil size={16} aria-hidden />
+                              Edit
+                            </RowAction>
+                          )}
+                          {GOLF_STATUS_TRANSITIONS[booking.status].length > 0 && (
+                            <RowAction variant="secondary"
+                              aria-label={`Change status for ${booking.name}`} onClick={() => setStatusBooking(booking)}>
+                              <RefreshCw size={16} aria-hidden />
+                              Status
+                            </RowAction>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -222,6 +235,8 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
           )}
         </section>
       </div>
+      {editor?.booking && <GolfReservationEditor booking={editor.booking} date={date} resources={resources}
+        onClose={() => setEditor(undefined)} onSave={(nextDate) => { setEditor(undefined); setDate(nextDate); reload(); }} />}
       {statusBooking && <ReservationStatusDialog booking={statusBooking} onClose={() => setStatusBooking(undefined)}
         onSave={() => { setStatusBooking(undefined); reload(); }} />}
       {historyId && <GolfMemberHistory id={historyId} onClose={() => setHistoryId("")} />}

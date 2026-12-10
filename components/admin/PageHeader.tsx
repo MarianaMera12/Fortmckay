@@ -48,7 +48,7 @@ export function PageHeader({
   showGymOccupancy?: boolean;
 }) {
   return (
-    <header className="flex flex-wrap items-start gap-6 border-b border-black/5 bg-white px-8 py-6">
+    <header className="flex flex-wrap items-start gap-6 border-b border-black/5 bg-white px-4 py-5 sm:px-8 sm:py-6">
       <div className="min-w-[200px] flex-1">
         <h1 className="text-[25px] font-medium">{title}</h1>
         <p className="mt-1 max-w-sm text-[14.5px] text-black/50">{subtitle}</p>

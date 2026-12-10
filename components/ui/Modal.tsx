@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
 interface Props {
@@ -67,21 +68,21 @@ export function Modal({ open, title, subtitle, onClose, children, size = "md", h
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-3 sm:p-6"
       onClick={onClose}
     >
       <div
         ref={panel}
         tabIndex={dark ? -1 : undefined}
-        className={`max-h-[88vh] w-full ${widths[size]} overflow-auto rounded-[18px] bg-white ${dark ? "outline-none" : "p-7"}`}
+        className={`max-h-[92dvh] w-full ${widths[size]} overflow-auto rounded-[18px] bg-white ${dark ? "outline-none" : "p-5 sm:p-7"}`}
         onKeyDown={keepFocus}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`flex items-start justify-between gap-4 ${dark ? "bg-sidebar px-5 py-4 text-white sm:px-6" : "mb-1"}`}>
           <h2 id={titleId} className={dark ? "font-display text-2xl font-semibold" : "text-[22px] font-medium"}>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close"
-            className={`text-xl ${dark ? "min-h-8 min-w-8 rounded-lg text-white/80 hover:bg-white/10" : "text-black/40"}`}>
-            ✕
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${dark ? "text-white/80 hover:bg-white/10" : "text-black/45 hover:bg-black/5"}`}>
+            <X size={20} aria-hidden />
           </button>
         </div>
         {subtitle && <p className={`mb-5 text-sm text-black/50 ${dark ? "px-5 pt-4 sm:px-6" : ""}`}>{subtitle}</p>}

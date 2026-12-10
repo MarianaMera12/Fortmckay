@@ -1,3 +1,4 @@
+import { Clock, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { golfTime, golfTimeRange, type GolfSelection, type GolfSlot } from "@/lib/golf";
@@ -42,7 +43,8 @@ function GolfTimeSlot({ slot, selected, onSelect }: {
           )}
         </span>
         {available && !selected && (
-          <span className="col-start-2 justify-self-start rounded-lg bg-[#52748b] px-3 py-1.5 text-xs font-medium text-white sm:col-start-auto sm:justify-self-end">
+          <span className="col-start-2 inline-flex items-center gap-1.5 justify-self-start rounded-lg bg-[#52748b] px-3 py-1.5 text-xs font-medium text-white sm:col-start-auto sm:justify-self-end">
+            <Clock size={14} aria-hidden />
             Select time
           </span>
         )}
@@ -80,7 +82,7 @@ export function GolfAvailableTimes({ selection, slots, error, loading, onSelect,
         {error && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <p role="alert" className="text-sm text-danger">{error}</p>
-            <Button type="button" variant="ghost" onClick={onRetry}>Try again</Button>
+            <Button type="button" variant="ghost" onClick={onRetry}><RotateCw size={16} aria-hidden />Try again</Button>
           </div>
         )}
         {!error && available === 0 && (
@@ -89,7 +91,7 @@ export function GolfAvailableTimes({ selection, slots, error, loading, onSelect,
           </p>
         )}
         {!!slots?.length && (
-          <div className="mt-4 max-h-[28rem] overflow-y-auto border-t border-black/10 pt-4"
+          <div className="mt-4 overflow-y-auto sm:max-h-[28rem] border-t border-black/10 pt-4"
             role="region" aria-label="Available times" tabIndex={0}>
             <ul className="flex flex-col gap-2">
               {slots.map((slot) => (

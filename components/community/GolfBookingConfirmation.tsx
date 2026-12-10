@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { GolfContactFields } from "@/components/community/GolfBookingFields";
 import { Button } from "@/components/ui/Button";
@@ -77,8 +78,8 @@ export function GolfBookingConfirmation({
           No account is required to book a tee time.
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="navy" disabled={busy}>{busy ? "Confirming…" : "Confirm Reservation"}</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}><X size={18} aria-hidden />Cancel</Button>
+          <Button type="submit" variant="navy" disabled={busy}><Check size={18} aria-hidden />{busy ? "Confirming…" : "Confirm Reservation"}</Button>
         </div>
       </form>
     </Modal>

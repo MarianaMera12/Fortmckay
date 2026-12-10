@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FileText, Pencil, Trash2 } from "lucide-react";
+import { IconAction } from "@/components/admin/IconAction";
 import { MemberFormModal } from "@/components/admin/MemberFormModal";
 import { ViewConsentModal } from "@/components/admin/ViewConsentModal";
 import { Button } from "@/components/ui/Button";
@@ -120,26 +122,17 @@ export function MemberDirectory() {
                     <span className="block text-black/40">{m.email ?? "—"}</span>
                   </td>
                   <td className="py-3 text-right">
-                    <span className="inline-flex gap-4">
-                      <button onClick={() => setViewingConsent(m)} title="View consent">
-                        📄
-                      </button>
-                      <button
+                    <span className="inline-flex gap-2">
+                      <IconAction icon={FileText} label="View consent" onClick={() => setViewingConsent(m)} />
+                      <IconAction
+                        icon={Pencil}
+                        label="Edit member"
                         onClick={() => {
                           setEditing(m);
                           setModalOpen(true);
                         }}
-                        title="Edit"
-                      >
-                        ✎
-                      </button>
-                      <button
-                        onClick={() => void removeMember(m)}
-                        title="Delete member"
-                        className="text-danger"
-                      >
-                        ✕
-                      </button>
+                      />
+                      <IconAction icon={Trash2} label="Delete member" danger onClick={() => void removeMember(m)} />
                     </span>
                   </td>
                 </tr>

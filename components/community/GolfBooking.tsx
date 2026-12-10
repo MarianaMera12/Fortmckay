@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarCheck, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -170,7 +171,7 @@ export function GolfBooking({ today }: { today: string }) {
       {resourceError && (
         <Card className="flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-danger">{resourceError}</p>
-          <Button type="button" variant="ghost" onClick={refreshResources}>Try again</Button>
+          <Button type="button" variant="ghost" onClick={refreshResources}><RotateCw size={16} aria-hidden />Try again</Button>
         </Card>
       )}
       {!resources && !resourceError && <p role="status" className="text-sm text-ink/70">Loading simulator bays…</p>}
@@ -203,8 +204,9 @@ export function GolfBooking({ today }: { today: string }) {
                   {chosen
                     ? <GolfBookingDetails selection={selection} slot={chosen} />
                     : <p className="text-sm text-ink/65">Select an available start time to continue.</p>}
-                  <Button type="button" variant="navy" disabled={!chosen || loading}
+                  <Button type="button" variant="navy" className="w-full sm:w-auto" disabled={!chosen || loading}
                     onClick={() => { setFormError(""); setOpen(true); }}>
+                    <CalendarCheck size={18} aria-hidden />
                     Book Reservation
                   </Button>
                 </div>

@@ -22,7 +22,7 @@ export function Button({ variant = "primary", className = "", ...rest }: Props) 
   return (
     <button
       {...rest}
-      className={`min-h-[44px] rounded-xl px-5 text-[15px] transition disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 text-[15px] transition disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:shrink-0 ${styles[variant]} ${className}`}
     />
   );
 }

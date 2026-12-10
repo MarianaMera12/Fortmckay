@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -42,7 +43,7 @@ export default function LoginPage() {
         <div className="flex flex-col gap-3.5">
           <Field label="Email" type="email" value={email} onChange={setEmail} />
 
-          <div className="relative">
+          <div className="relative [&_input]:pr-12">
             <Field
               label="Password"
               type={showPassword ? "text" : "password"}
@@ -52,16 +53,19 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="absolute right-3 top-[30px] text-[12px] font-medium text-black/55"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-1 top-[27px] inline-flex h-10 w-10 items-center justify-center rounded-lg text-black/55 hover:bg-black/5 hover:text-ink"
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
             </button>
           </div>
         </div>
 
         {error && <p className="mt-3 text-[13.5px] text-danger">{error}</p>}
 
-        <Button type="submit" disabled={busy} className="mt-6 w-full">
+        <Button type="submit" disabled={busy} className="mt-6 flex w-full items-center justify-center gap-2">
+          <LogIn size={18} aria-hidden />
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>

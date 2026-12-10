@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -127,9 +128,10 @@ export default function PublicPortalPage() {
             </div>
             <Link
               href={`/${service.id}`}
-              className={`mt-8 inline-flex min-h-11 w-full max-w-[28rem] items-center justify-center justify-self-center rounded-xl bg-white px-4 py-2.5 text-center text-base font-semibold transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${service.actionColor}`}
+              className={`mt-8 inline-flex min-h-11 w-full max-w-[28rem] items-center justify-center justify-self-center gap-2 rounded-xl bg-white px-4 py-2.5 text-center text-base font-semibold transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${service.actionColor}`}
             >
               {service.action}
+              <ArrowRight size={18} aria-hidden />
             </Link>
           </section>
         ))}
