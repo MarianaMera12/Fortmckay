@@ -9,10 +9,9 @@ const SERVICES = [
     description: "Practice your swing year-round. Book a 90-minute or 3-hour simulator session for up to four players.",
     note: "Choose a 9-hole or 18-hole session",
     action: "Reserve a Golf Bay",
-    icon: "◎",
     image: "/golf_image.jpeg",
     imagePosition: "object-[60%_center]",
-    sectionSpacing: "pt-28",
+    sectionSpacing: "pt-52",
     headingAlignment: "",
     categoryColor: "bg-blue",
     actionColor: "text-[#3e6278]",
@@ -24,7 +23,6 @@ const SERVICES = [
     description: "Stay active with gym access and group fitness classes. Check the weekly schedule and reserve your spot online.",
     note: "No account needed to reserve a class",
     action: "Enter Fitness Portal",
-    icon: "▤",
     image: "/gym_image.jpeg",
     imagePosition: "object-[68%_center]",
     sectionSpacing: "pt-14",
@@ -37,20 +35,21 @@ const SERVICES = [
 export default function PublicPortalPage() {
   return (
     <div className="relative bg-sidebar text-white">
-      <header className="absolute inset-x-0 top-0 z-10 mx-auto grid max-w-[72rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-b-2xl bg-[#18191f] px-4 py-2 sm:px-6 md:w-3/4 md:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="w-fit rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:col-start-2">
+      {/* No bar: the logo floats over both photos. The wrapper ignores clicks so it never covers the sections. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center bg-gradient-to-b from-black via-black/60 to-transparent px-4 pb-10 pt-16 sm:pt-6">
+        <Link href="/" className="pointer-events-auto w-fit rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           <Image
             src="/logo.png"
             alt="Fort McKay First Nation"
             width={447}
             height={144}
             priority
-            className="h-auto w-36 sm:w-44"
+            className="h-auto w-60 sm:w-80"
           />
         </Link>
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center justify-center justify-self-end whitespace-nowrap rounded-lg border border-white/30 px-3 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
+          className="pointer-events-auto absolute right-4 top-4 inline-flex min-h-11 items-center text-sm text-white/85 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-8 sm:top-6"
         >
           Staff Login
         </Link>
@@ -93,10 +92,9 @@ export default function PublicPortalPage() {
             </p>
             <Link
               href={`/${service.id}`}
-              className={`mt-8 inline-flex min-h-11 w-full max-w-[28rem] items-center justify-center justify-self-center gap-2 rounded-xl bg-white px-4 py-2.5 text-center text-base font-semibold transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${service.actionColor}`}
+              className={`mt-8 inline-flex min-h-11 w-full max-w-[28rem] items-center justify-center justify-self-center rounded-xl bg-white px-4 py-2.5 text-center text-base font-semibold transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${service.actionColor}`}
             >
               {service.action}
-              <span aria-hidden className="text-lg leading-none text-ink">{service.icon}</span>
             </Link>
           </section>
         ))}

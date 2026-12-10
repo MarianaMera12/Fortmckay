@@ -20,7 +20,7 @@ Las reservas guardan una copia del nombre, teléfono y correo al confirmar. Las 
 
 ## Reglas y acceso
 
-- La base calcula 90 minutos para 9 hoyos y 180 minutos para 18. El calendario ofrece inicios cada 30 minutos, entre las 8:00 y las 22:00 de Edmonton, con el último inicio a las 20:30 y las 19:00, respectivamente.
+- La base calcula 90 minutos para 9 hoyos y 180 minutos para 18. Desde `0010`, los inicios son turnos fijos cada 1 h 45 min entre las 8:00 y las 22:00 de Edmonton (8:00, 9:45, 11:30, 13:15, 15:00, 16:45, 18:30 y 20:15), para dejar al menos 15 minutos entre grupos. Una ronda de 18 hoyos ocupa dos turnos; su último inicio es a las 18:30.
 - Las conversiones usan `America/Edmonton`. En sistemas con datos de zona horaria antiguos, se aplica UTC−6 desde el 1 de noviembre de 2026. Las fechas históricas conservan las reglas de su época. [Horario oficial de Alberta](https://www.alberta.ca/albertas-new-time-system-abt)
 - PostgreSQL impide solapamientos por bahía mediante un índice de exclusión GiST con rangos semiabiertos. Las reservas confirmadas, en curso y completadas ocupan su intervalo. Cancelar o marcar como ausente lo libera.
 - Las operaciones administrativas validan el estado y la versión de la fila. Si una reprogramación entra en conflicto, la transacción conserva la reserva original.

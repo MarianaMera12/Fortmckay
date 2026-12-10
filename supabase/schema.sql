@@ -227,7 +227,7 @@ $$;
 create function golf_private.operating_hours()
 returns table (opens time, closes time, step interval)
 language sql immutable set search_path = ''
-as $$ select time '08:00', time '22:00', interval '30 minutes' $$;
+as $ select time '08:00', time '22:00', interval '1 hour 45 minutes' $;
 
 create function public.is_golf_admin()
 returns boolean language sql stable set search_path = ''

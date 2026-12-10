@@ -6,7 +6,7 @@ const MESSAGES: Record<string, string> = {
   GOLF_INVALID_PLAYERS: "Choose a player count within the bay's capacity (up to four).",
   GOLF_INVALID_HOLES: "Choose 9 or 18 holes.",
   GOLF_INVALID_TIME: "Choose a valid reservation date and start time.",
-  GOLF_OUTSIDE_HOURS: "Bookings must use a half-hour start time and finish by 10:00 PM.",
+  GOLF_OUTSIDE_HOURS: "Choose one of the listed start times. Sessions must finish by 10:00 PM.",
   GOLF_TIME_PAST: "Choose a start time that has not passed.",
   GOLF_TIME_TAKEN: "That time is no longer available. Please choose another.",
   GOLF_RESOURCE_INACTIVE: "This simulator bay is unavailable.",

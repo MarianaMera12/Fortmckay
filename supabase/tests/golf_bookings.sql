@@ -1,4 +1,4 @@
--- Run as the schema owner in a disposable database after 0009.
+-- Run as the schema owner in a disposable database after 0010.
 begin;
 
 create function pg_temp.assert_golf(condition boolean, message text)
@@ -48,12 +48,12 @@ begin
     raise exception 'Anonymous administrative RPC succeeded';
   exception when insufficient_privilege then null;
   end;
-  perform pg_temp.assert_golf((select count(*) = 28 from public.golf_availability(v_day, v_bay, 9, 1)), '30-minute starts');
+  perform pg_temp.assert_golf((select count(*) = 8 from public.golf_availability(v_day, v_bay, 9, 1)), '1h45 turns');
   perform pg_temp.assert_golf(
-    (select max(start_at) = v_open + interval '12 hours 30 minutes'
+    (select max(start_at) = v_open + interval '12 hours 15 minutes'
      from public.golf_availability(v_day, v_bay, 9, 1) where state = 'available'), 'last half round');
   perform pg_temp.assert_golf(
-    (select max(start_at) = v_open + interval '11 hours'
+    (select max(start_at) = v_open + interval '10 hours 30 minutes'
      from public.golf_availability(v_day, v_bay, 18, 1) where state = 'available'), 'last full round');
   perform pg_temp.assert_golf(
     (select min(start_at) = (v_winter + time '15:00') at time zone 'UTC'
@@ -70,12 +70,12 @@ begin
   v_first := public.create_golf_reservation(v_bay, v_open, 9, 4,
     ' First ', ' Guest ', '+1 (780) 555-0120', ' FIRST@example.test ');
   begin
-    perform public.create_golf_reservation(v_bay, v_open + interval '30 minutes', 9, 1,
+    perform public.create_golf_reservation(v_bay, v_open, 9, 1,
       'Conflict', 'Guest', '7805550121', 'conflict@example.test');
     raise exception 'An overlapping booking succeeded';
   exception when exclusion_violation then null;
   end;
-  v_full := public.create_golf_reservation(v_bay, v_open + interval '90 minutes', 18, 2,
+  v_full := public.create_golf_reservation(v_bay, v_open + interval '105 minutes', 18, 2,
     'Second', 'Guest', '7805550122', 'second@example.test');
   perform public.create_golf_reservation(v_other, v_open, 18, 2,
     'Other', 'Bay', '7805550123', 'other@example.test');
@@ -88,7 +88,7 @@ begin
           when 4 then v_open + interval '13 hours'
           when 5 then v_open + interval '3 hours 5 minutes'
           when 6 then v_open - interval '20 days'
-          else v_open + interval '6 hours'
+          else v_open + interval '7 hours'
         end,
         case v_index when 3 then 12 else 9 end,
         case v_index when 1 then 3 when 7 then 0 else 1 end,
@@ -138,13 +138,13 @@ begin
   update public.golf_members set email = 'edited@example.test' where id = v_member;
   perform pg_temp.assert_golf((select email = 'first@example.test' from public.golf_reservations where id = v_first),
     'member edits do not change historical contact snapshots');
-  v_admin_booking := public.admin_create_golf_reservation(v_bay, v_open + interval '6 hours', 9, 2, v_member);
+  v_admin_booking := public.admin_create_golf_reservation(v_bay, v_open + interval '7 hours', 9, 2, v_member);
   perform pg_temp.assert_golf((select source = 'admin' and created_by = v_admin and golf_member_id = v_member
     from public.golf_reservations where id = v_admin_booking), 'admin attribution and selected member');
   perform pg_temp.assert_golf((select state = 'available' from public.golf_availability(v_day, v_bay, 9, 4, v_first)
     where start_at = v_open), 'admin can exclude the reservation being edited');
   begin
-    perform public.admin_update_golf_reservation(v_first, v_stamp, v_bay, v_open + interval '30 minutes', 9, 4);
+    perform public.admin_update_golf_reservation(v_first, v_stamp, v_bay, v_open + interval '105 minutes', 9, 4);
     raise exception 'Conflicting reschedule succeeded';
   exception when exclusion_violation then null;
   end;
@@ -156,8 +156,8 @@ begin
   perform pg_temp.assert_golf((select state = 'available' from public.golf_availability(v_day, v_bay, 9, 4)
     where start_at = v_open), 'cancelling releases the interval');
   select updated_at into strict v_stamp from public.golf_reservations where id = v_admin_booking;
-  perform public.admin_update_golf_reservation(v_admin_booking, v_stamp, v_bay, v_open + interval '6 hours', 18, 2);
-  perform pg_temp.assert_golf((select end_at = v_open + interval '9 hours' and updated_at > v_stamp
+  perform public.admin_update_golf_reservation(v_admin_booking, v_stamp, v_bay, v_open + interval '7 hours', 18, 2);
+  perform pg_temp.assert_golf((select end_at = v_open + interval '10 hours' and updated_at > v_stamp
     from public.golf_reservations where id = v_admin_booking), 'editing holes recalculates the duration');
   begin
     perform public.admin_set_golf_reservation_status(v_admin_booking, v_stamp, 'no_show');
@@ -186,7 +186,7 @@ begin
     insert into public.golf_reservations (
       golf_member_id, resource_id, name, phone, email, players_count, holes_count, start_at, end_at, source
     ) values (v_member, v_bay, 'Test', '7805550120', 'first@example.test', 1, 9,
-      v_open + interval '10 hours', v_open + interval '12 hours', 'public');
+      v_open + interval '10 hours 30 minutes', v_open + interval '12 hours 30 minutes', 'public');
     raise exception 'Incorrect duration succeeded';
   exception when check_violation then null;
   end;
@@ -194,7 +194,7 @@ begin
     insert into public.golf_reservations (
       golf_member_id, resource_id, name, phone, email, players_count, holes_count, start_at, end_at, source
     ) values (gen_random_uuid(), v_bay, 'Test', '7805550120', 'first@example.test', 1, 9,
-      v_open + interval '10 hours', v_open + interval '11 hours 30 minutes', 'public');
+      v_open + interval '10 hours 30 minutes', v_open + interval '12 hours', 'public');
     raise exception 'Missing member accepted';
   exception when foreign_key_violation then null;
   end;
