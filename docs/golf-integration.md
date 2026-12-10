@@ -26,7 +26,7 @@ Las reservas guardan una copia del nombre, teléfono y correo al confirmar. Las 
 - Las operaciones administrativas validan el estado y la versión de la fila. Si una reprogramación entra en conflicto, la transacción conserva la reserva original.
 - El total de reservas programadas y de jugadores incluye las confirmadas, en curso y completadas del día seleccionado. El total de confirmadas cuenta solo ese estado. El indicador activo de hoy cuenta las confirmadas y en curso de la fecha actual de Edmonton. Los filtros de búsqueda, estado y bahía actúan sobre la tabla.
 - Gym y Golf comparten la sesión del panel de administración. Desde `0009`, cualquier cuenta que pueda entrar a `/admin` puede administrar ambos módulos sin una asignación de rol adicional. El portal público conserva el acceso a disponibilidad y a la creación de reservas.
-- Una reserva pública crea un miembro nuevo dentro de la misma transacción. Staff puede seleccionar un miembro existente o crearlo con Quick Reservation. Sin verificación de identidad, las coincidencias de nombre, teléfono o correo no fusionan registros.
+- Una reserva sin miembro seleccionado busca por correo, ignorando mayúsculas y espacios en los extremos. Si no encuentra una coincidencia, crea el miembro dentro de la misma transacción. Si encuentra varios, usa el registro más antiguo y conserva los registros y reservas anteriores. Cada reserva guarda el contacto ingresado en su formulario. El personal también puede seleccionar un miembro en Quick Reservation.
 - La disponibilidad pública devuelve horarios y estados del recurso sin datos personales. La creación pública limita a seis reservas exitosas por hora por correo y por teléfono normalizados. El límite se aplica también al llamar a la RPC directamente. Un desafío antibots o un límite por origen requiere infraestructura adicional. La tabla privada de cuotas puede purgarse periódicamente de ventanas vencidas.
 
 ## Migración y verificación
@@ -36,6 +36,7 @@ Las reservas guardan una copia del nombre, teléfono y correo al confirmar. Las 
 3. Aplica `supabase/migrations/0008_separate_golf_bookings.sql` en orden. Para una base vacía, usa `supabase/schema.sql`, que ya incluye la integración. No apliques el archivo de esquema completo a una base existente.
 4. Verifica que las filas de Gym siguen disponibles y que `golf_private.legacy_classes` y `golf_private.legacy_reservations` contienen el inventario anterior. Comprueba que existe una sola bahía inicial activa de capacidad 4.
 5. Aplica `supabase/migrations/0009_share_golf_admin_access.sql` para compartir el acceso entre Gym y Golf. Si `0008` ya está aplicada, ejecuta solo `0009`. Despliega la aplicación después de las migraciones. El binario anterior utilizaba las RPC retiradas y requiere coordinarse con el corte. Regenera los tipos contra el entorno migrado con `supabase gen types typescript --local --schema public` si usas Supabase local.
+6. Aplica las migraciones pendientes en orden. `supabase/migrations/0011_reuse_golf_members_by_email.sql` activa la reutilización de miembros por correo para las reservas nuevas.
 
 Los horarios de Golf anteriores eran de 120 o 240 minutos y podían tener varias inscripciones en una sesión. La migración guarda sus filas completas en el esquema privado, comprueba las copias y traslada únicamente esas filas fuera de las tablas de Gym. Los intervalos con una confirmación previa siguen bloqueando la bahía hasta el final original. El personal de base de datos puede consultar el archivo para atender esas reservas. El archivo no se publica en la API ni se cuenta en los indicadores nuevos.
 
@@ -43,7 +44,7 @@ Si el cambio debe retirarse antes de admitir nuevas reservas, restaura el respal
 
 ## Pruebas
 
-En una base local o desechable que simule la instancia de Supabase, aplica el estado anterior, ejecuta `supabase/tests/legacy_golf_fixture.sql` y aplica `0008` y `0009`. Ejecuta después `supabase/tests/legacy_golf_preserved.sql` y `supabase/tests/golf_bookings.sql` con `psql -v ON_ERROR_STOP=1 -f <archivo>`. El conjunto de Golf prueba integridad, duración, horarios, DST, estados, exclusión, autorización, contacto histórico, cuota y rollback de una reprogramación conflictiva.
+En una base local o desechable que simule la instancia de Supabase, aplica el estado anterior, ejecuta `supabase/tests/legacy_golf_fixture.sql` y aplica las migraciones de `0008` a `0011`. Ejecuta después `supabase/tests/legacy_golf_preserved.sql` y `supabase/tests/golf_bookings.sql` con `psql -v ON_ERROR_STOP=1 -f <archivo>`. El conjunto de Golf prueba integridad, duración, horarios, DST, estados, exclusión, autorización, contacto histórico, reutilización por correo, cuota y rollback de una reprogramación conflictiva.
 
 Para la prueba de concurrencia con dos sesiones reales, define `GOLF_TEST_DB` con la URL de una base local desechable migrada y ejecuta `node --test supabase/tests/golf_concurrency.cjs` con `psql` en el PATH. La prueba crea una bahía temporal en la base de pruebas y verifica que la segunda transacción espere, reciba `23P01` y no deje un miembro huérfano.
 

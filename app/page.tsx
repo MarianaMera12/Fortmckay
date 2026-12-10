@@ -1,5 +1,7 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 
 const SERVICES = [
   {
@@ -7,7 +9,7 @@ const SERVICES = [
     title: "Indoor Golf Experience",
     category: "Simulator & Tee Times",
     description: "Practice your swing year-round. Book a 90-minute or 3-hour simulator session for up to four players.",
-    note: "Choose a 9-hole or 18-hole session",
+    note: ["Play a round, no matter the weather", "Choose between 9 or 18-hole sessions.", "Perfect for groups, parties, and events."],
     action: "Reserve a Golf Bay",
     image: "/golf_image.jpeg",
     imagePosition: "object-[60%_center]",
@@ -21,7 +23,7 @@ const SERVICES = [
     title: "Fitness Centre",
     category: "Gym & Group Classes",
     description: "Stay active with gym access and group fitness classes. Check the weekly schedule and reserve your spot online.",
-    note: "No account needed to reserve a class",
+    note: ["Live weekly class calendar & capacity", "Train your way with versatile equipment.", "Build strength at your own pace."],
     action: "Enter Fitness Portal",
     image: "/gym_image.jpeg",
     imagePosition: "object-[68%_center]",
@@ -33,6 +35,17 @@ const SERVICES = [
 ] as const;
 
 export default function PublicPortalPage() {
+
+  const [noteIndex, setNoteIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNoteIndex((prev) => (prev + 1) % 3);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <div className="relative bg-sidebar text-white">
       {/* No bar: the logo floats over both photos. The wrapper ignores clicks so it never covers the sections. */}
@@ -76,20 +89,42 @@ export default function PublicPortalPage() {
             <div className={`flex flex-col items-start gap-4 ${service.headingAlignment}`}>
               <h2
                 id={`${service.id}-title`}
-                className="font-display text-[clamp(1.9rem,3.5vw,3.75rem)] font-semibold leading-tight"
+                className="font-display text-5xl font-bold leading-tight"
               >
                 {service.title}
               </h2>
-              <p className={`rounded-full px-5 py-1 text-xs font-medium text-ink ${service.categoryColor}`}>
+              <p className={`rounded-full px-5 py-1 text-sm font-medium text-ink ${service.categoryColor}`}>
                 {service.category}
               </p>
-            </div>
-            <p className="mt-[clamp(1.25rem,4.8svh,3rem)] max-w-xl text-[clamp(0.94rem,1.45vw,1.125rem)] leading-snug text-white/95">
+
+              <p className="mt-10 max-w-xl text-lg leading-snug text-white/95">
               {service.description}
             </p>
-            <p className="mt-[clamp(1.5rem,7svh,4rem)] text-center text-sm text-white/90">
-              {service.note}
-            </p>
+            </div>
+            <p></p>
+            
+            <div className="mt-20 text-center text-white/90">
+              <p key={noteIndex} className="mb-2">
+                {service.note[noteIndex]}
+              </p>
+
+              <div className="flex justify-center items-center gap-2">
+                {service.note.map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => setNoteIndex(index)}
+                    aria-label={`Show message ${index + 1}`}
+                    aria-current={noteIndex === index}
+                    className={`h-2 rounded-full transition-all duration-300 ${noteIndex === index
+                        ? "w-6 bg-white"
+                        : "w-2 bg-white/40 hover:bg-white/70"
+                      }`}
+                  />
+                ))}
+              </div>
+
+            </div>
             <Link
               href={`/${service.id}`}
               className={`mt-8 inline-flex min-h-11 w-full max-w-[28rem] items-center justify-center justify-self-center rounded-xl bg-white px-4 py-2.5 text-center text-base font-semibold transition-colors hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${service.actionColor}`}

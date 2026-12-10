@@ -63,7 +63,7 @@ function MemberEditor({ member, onClose, onSave }: {
           {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
           <div className="mt-4 flex justify-end gap-3">
             <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button type="submit">{busy ? "Saving…" : "Save member"}</Button>
+            <Button type="submit" variant="blue">{busy ? "Saving…" : "Save member"}</Button>
           </div>
         </fieldset>
       </form>
@@ -136,7 +136,7 @@ export function GolfMemberDirectory() {
       <Card className="flex flex-wrap items-center gap-4">
         <SearchInput value={search} onChange={(value) => { setSearch(value); setPage(0); }}
           placeholder="Search by name, phone or email…" />
-        <Button variant="gold" onClick={() => setEditor({ member: null })}>Add member</Button>
+        <Button variant="blue" onClick={() => setEditor({ member: null })}>Add member</Button>
       </Card>
       <Card>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}

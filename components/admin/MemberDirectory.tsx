@@ -63,6 +63,7 @@ export function MemberDirectory() {
       <div className="flex flex-col gap-5 px-8 py-6">
         <Card className="flex flex-wrap items-center gap-3.5">
           <SearchInput
+            accent="gold"
             value={term}
             onChange={setTerm}
             placeholder="Search by member name, ID or phone number…"
@@ -78,7 +79,7 @@ export function MemberDirectory() {
             <option value="inactive">Inactive</option>
           </select>
           <Button
-            variant="blue"
+            variant="gold"
             onClick={() => {
               setEditing(null);
               setModalOpen(true);

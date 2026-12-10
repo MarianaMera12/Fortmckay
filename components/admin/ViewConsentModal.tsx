@@ -92,7 +92,7 @@ export function ViewConsentModal({ open, member, onClose }: Props) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="blue" className="w-full">
+              <Button variant="gold" className="w-full">
                 Download PDF
               </Button>
             </a>

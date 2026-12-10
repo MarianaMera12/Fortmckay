@@ -58,6 +58,7 @@ export function QuickCheckIn({ onChanged }: { onChanged?: () => void }) {
   return (
     <div>
       <SearchInput
+        accent="gold"
         value={term}
         onChange={setTerm}
         placeholder="Search name, member ID or phone…"
@@ -79,7 +80,7 @@ export function QuickCheckIn({ onChanged }: { onChanged?: () => void }) {
                 </span>
               </span>
               <Button
-                variant={inside ? "primary" : "blue"}
+                variant="gold"
                 disabled={busyId === m.id}
                 onClick={() => void toggle(m)}
               >

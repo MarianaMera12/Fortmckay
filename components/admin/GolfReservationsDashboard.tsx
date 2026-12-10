@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { GolfMemberHistory } from "@/components/admin/GolfMemberDirectory";
-import { GolfReservationEditor } from "@/components/admin/GolfReservationEditor";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -55,7 +54,7 @@ function ReservationStatusDialog({ booking, onClose, onSave }: {
           </p>
           <div className="mt-4 flex justify-end gap-3">
             <Button variant="ghost" disabled={busy} onClick={() => setNext(undefined)}>Back</Button>
-            <Button variant={next === "cancelled" ? "danger" : "primary"} disabled={busy} onClick={() => void save(next)}>
+            <Button variant={next === "cancelled" ? "danger" : "blue"} disabled={busy} onClick={() => void save(next)}>
               {busy ? "Saving…" : "Confirm change"}
             </Button>
           </div>
@@ -130,8 +129,8 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
         </div>
         {showSummary && (
           <p className="flex items-center gap-2.5 rounded-2xl bg-[#18191f] px-4 py-2.5 text-sm text-white">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#bba970]" aria-hidden />
-            Active bookings today <strong className="font-semibold text-[#d5bf7b]">{activeToday ?? "—"}</strong>
+            <span className="h-2.5 w-2.5 rounded-full bg-blue" aria-hidden />
+            Active bookings today <strong className="font-semibold text-blue">{activeToday ?? "—"}</strong>
           </p>
         )}
       </header>
@@ -155,9 +154,6 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
               className="min-h-11 rounded-lg bg-[#18191f] px-3 text-sm text-white [color-scheme:dark]"
               onChange={(event) => setDate(event.target.value || today)} />
             <SearchInput value={search} onChange={setSearch} placeholder="Search by member name or email…" />
-            <Button variant="gold" onClick={() => setEditor({})} disabled={!resources.some(({ is_active }) => is_active)}>
-              Quick Reservation
-            </Button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             <label>
@@ -226,8 +222,6 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
           )}
         </section>
       </div>
-      {editor && <GolfReservationEditor booking={editor.booking} date={date} resources={resources}
-        onClose={() => setEditor(undefined)} onSave={(nextDate) => { setEditor(undefined); setDate(nextDate); reload(); }} />}
       {statusBooking && <ReservationStatusDialog booking={statusBooking} onClose={() => setStatusBooking(undefined)}
         onSave={() => { setStatusBooking(undefined); reload(); }} />}
       {historyId && <GolfMemberHistory id={historyId} onClose={() => setHistoryId("")} />}

@@ -159,7 +159,7 @@ export default function DashboardPage() {
                     <StatusChip inside={inside} />
                     {inside && memberId && (
                       <Button
-                        variant="primary"
+                        variant="gold"
                         disabled={busyId === memberId}
                         onClick={() => void toggleAttendance(memberId)}
                       >
@@ -187,15 +187,15 @@ export default function DashboardPage() {
             <Card>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-medium">Today&apos;s classes</h2>
-                <Link href="/admin/calendar" className="text-[13.5px] text-blue">
+                <Link href="/admin/calendar" className="text-[13.5px] text-[#705b2c]">
                   View schedule
                 </Link>
               </div>
               <ul className="flex flex-col gap-3">
-                {todayClasses.map((c, i) => (
+                {todayClasses.map((c) => (
                   <li
                     key={c.id}
-                    className={`rounded-xl p-4 text-white ${i % 2 ? "bg-gold" : "bg-blue"}`}
+                    className="rounded-xl bg-gold p-4 text-ink"
                   >
                     <p className="text-[13.5px] opacity-90">
                       ◷ {formatTime(c.start_time)} · ◍ {c.instructor}
@@ -255,7 +255,7 @@ export default function DashboardPage() {
                   setTimeframe(nextTimeframe);
                   setSelectedDate((date) => getPeriodStart(date, nextTimeframe));
                 }}
-                className="rounded-md border border-gray-300 bg-white py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="rounded-md border border-gray-300 bg-white py-2 px-4 focus:outline-none focus:ring-2 focus:ring-gold">
                 <option>Daily</option>
                 <option>Weekly</option>
                 <option>Monthly</option>

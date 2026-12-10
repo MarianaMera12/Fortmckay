@@ -1,4 +1,4 @@
--- Run as the schema owner in a disposable database after 0010.
+-- Run as the schema owner in a disposable database after 0011.
 begin;
 
 create function pg_temp.assert_golf(condition boolean, message text)
@@ -200,18 +200,42 @@ begin
   end;
 
   execute 'set local role anon';
-  for v_index in 0..5 loop
+  perform public.create_golf_reservation(v_bay, v_open + interval '1 day', 9, 1,
+    'Quota', 'Guest', '7805550125', 'quota@example.test');
+  for v_index in 1..5 loop
     perform public.create_golf_reservation(v_bay, v_open + make_interval(days => v_index + 1), 9, 1,
-      'Quota', 'Guest', '7805550125', 'quota@example.test');
+      'Returning', 'Guest', '7805550126', ' QUOTA@EXAMPLE.TEST ');
   end loop;
   begin
     perform public.create_golf_reservation(v_bay, v_open + interval '7 days', 9, 1,
-      'Quota', 'Guest', '7805550125', 'quota@example.test');
+      'Quota', 'Guest', '7805550127', 'quota@example.test');
     raise exception 'Public contact rate limit was not enforced';
   exception when raise_exception then
     if sqlerrm <> 'GOLF_RATE_LIMIT' then raise; end if;
   end;
   execute 'reset role';
+  select id into strict v_member from public.golf_members where email = 'quota@example.test';
+  perform pg_temp.assert_golf((select first_name = 'Quota' and phone = '7805550125'
+    from public.golf_members where id = v_member), 'repeat bookings preserve the member profile');
+  perform pg_temp.assert_golf((select count(*) = 6 and bool_and(golf_member_id = v_member)
+    from public.golf_reservations where email = 'quota@example.test'), 'repeat bookings reuse the normalized email member');
+  perform pg_temp.assert_golf((select count(*) = 5
+    from public.golf_reservations where golf_member_id = v_member
+      and name = 'Returning Guest' and phone = '7805550126'), 'repeat bookings save the contact entered for that reservation');
+
+  insert into public.golf_members (first_name, last_name, phone, email, created_at)
+  values ('Original', 'Guest', '7805550128', 'legacy-duplicate@example.test', now() - interval '2 days')
+  returning id into v_member;
+  insert into public.golf_members (first_name, last_name, phone, email, created_at)
+  values ('Second', 'Guest', '7805550128', 'legacy-duplicate@example.test', now() - interval '1 day');
+  execute 'set local role anon';
+  v_first := public.create_golf_reservation(v_bay, v_open + interval '8 days', 9, 1,
+    'Returning', 'Guest', '7805550128', 'legacy-duplicate@example.test');
+  execute 'reset role';
+  perform pg_temp.assert_golf((select golf_member_id = v_member from public.golf_reservations where id = v_first),
+    'pre-existing duplicate emails reuse the oldest member');
+  perform pg_temp.assert_golf((select count(*) = 2 from public.golf_members where email = 'legacy-duplicate@example.test'),
+    'historical duplicates are preserved');
 end $$;
 
 rollback;
