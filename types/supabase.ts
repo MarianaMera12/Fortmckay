@@ -248,6 +248,11 @@ export type Database = {
           email: string;
           status: string;
           created_at: string;
+          reminder_state: string;
+          reminder_sent_at: string | null;
+          reminder_attempts: number;
+          reminder_error: string | null;
+          reminder_message_id: string | null;
         };
         Insert: {
           id?: string;
@@ -257,6 +262,11 @@ export type Database = {
           email: string;
           status?: string;
           created_at?: string;
+          reminder_state?: string;
+          reminder_sent_at?: string | null;
+          reminder_attempts?: number;
+          reminder_error?: string | null;
+          reminder_message_id?: string | null;
         };
         Update: {
           id?: string;
@@ -266,6 +276,11 @@ export type Database = {
           email?: string;
           status?: string;
           created_at?: string;
+          reminder_state?: string;
+          reminder_sent_at?: string | null;
+          reminder_attempts?: number;
+          reminder_error?: string | null;
+          reminder_message_id?: string | null;
         };
         Relationships: [
           {
@@ -316,6 +331,24 @@ export type Database = {
       };
     };
     Functions: {
+      claim_gym_reminder: {
+        Args: {
+          p_active_status: string;
+          p_test_id?: string | null;
+        };
+        Returns: {
+          id: string;
+          class_id: string;
+          name: string;
+          email: string;
+          class_name: string;
+          instructor: string;
+          class_date: string;
+          class_start_time: string;
+          start_at: string;
+          reminder_attempts: number;
+        }[];
+      };
       admin_create_golf_reservation: {
         Args: {
           p_resource_id: string;
