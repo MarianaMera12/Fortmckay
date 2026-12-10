@@ -4,12 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
-import {
-  AlreadyReservedError,
-  ClassFullError,
-  ClassPastError,
-  reserveClass,
-} from "@/lib/queries/reservations";
+import { createGymClassReservationAction } from "@/lib/actions/gym";
 import type { ClassWithCount, ReservationInput } from "@/lib/types";
 import { formatTime, isValidEmail } from "@/lib/utils";
 
@@ -30,46 +25,45 @@ export function ReserveModal({
   const [form, setForm] = useState<ReservationInput>(EMPTY);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ emailSent: boolean } | null>(null);
 
   useEffect(() => {
     setForm(EMPTY);
     setError("");
-    setDone(false);
+    setConfirmation(null);
   }, [gymClass]);
 
   if (!gymClass) return null;
+  const classId = gymClass.id;
 
   async function submit() {
-    if (!form.name || !form.phone || !form.email) {
+    if (busy) return;
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim()) {
       setError("Please fill in your name, phone and email.");
       return;
     }
-    if (!isValidEmail(form.email)) {
+    if (!isValidEmail(form.email.trim())) {
       setError("That email address doesn't look right.");
       return;
     }
     setBusy(true);
+    setError("");
     try {
-      await reserveClass(gymClass!.id, form);
-      setDone(true);
+      const result = await createGymClassReservationAction(classId, form);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setConfirmation(result);
       onBooked?.();
-    } catch (e) {
-      setError(
-        e instanceof ClassFullError
-          ? "Sorry, this class just reached maximum capacity."
-          : e instanceof ClassPastError
-          ? "This class has already happened and can no longer be reserved."
-          : e instanceof AlreadyReservedError
-          ? "You're already booked into this class with that email — no need to book again."
-          : "Could not save your reservation. Please try again."
-      );
+    } catch {
+      setError("Could not verify your reservation. Please contact reception before trying again.");
     } finally {
       setBusy(false);
     }
   }
 
-  if (done) {
+  if (confirmation) {
     return (
       <Modal open title="Reservation confirmed" onClose={onReserved}>
         <div className="flex flex-col items-center gap-3.5 py-3 text-center">
@@ -81,7 +75,9 @@ export function ReserveModal({
             {gymClass.name} — {gymClass.date} at {formatTime(gymClass.start_time)}.
           </p>
           <p className="max-w-xs text-[13.5px] text-black/50">
-            You don&apos;t need to book again. See you there!
+            {confirmation.emailSent
+              ? "We sent you a confirmation email. See you there!"
+              : "We couldn't send a confirmation email, but your spot is still reserved."}
           </p>
           <Button className="mt-2" onClick={onReserved}>
             Done
@@ -96,7 +92,7 @@ export function ReserveModal({
       open
       title="Reserve your spot"
       subtitle={`${gymClass.name} · ${formatTime(gymClass.start_time)} · ${gymClass.instructor}`}
-      onClose={onClose}
+      onClose={() => { if (!busy) onClose(); }}
     >
       <div className="flex flex-col gap-3.5">
         <Field
@@ -121,7 +117,7 @@ export function ReserveModal({
       {error && <p className="mt-3.5 text-[13.5px] text-danger">{error}</p>}
 
       <div className="mt-6 flex gap-3">
-        <Button variant="ghost" className="flex-1" onClick={onClose}>
+        <Button variant="ghost" className="flex-1" disabled={busy} onClick={onClose}>
           Cancel
         </Button>
         <Button className="flex-1" disabled={busy} onClick={() => void submit()}>

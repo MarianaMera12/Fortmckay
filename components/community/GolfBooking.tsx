@@ -10,8 +10,13 @@ import { GolfBookingConfirmation, GolfBookingDetails } from "@/components/commun
 import { EMPTY_GOLF_CONTACT, golfSelection, golfTimeRange, type GolfSelection, type GolfSlot } from "@/lib/golf";
 import { useGolfAvailability } from "@/lib/hooks/useGolfAvailability";
 import {
-  createPublicGolfReservation, getGolfAvailability, golfAvailabilityChanged, golfError, listGolfResources,
+  golfError,
+  listGolfResources,
 } from "@/lib/queries/golf";
+
+import {
+  createPublicGolfReservationAction,
+} from "@/lib/actions/golf";
 
 interface Confirmation {
   id: string;
@@ -91,39 +96,59 @@ export function GolfBooking({ today }: { today: string }) {
     setNotice(message);
   }
 
-  async function reserve() {
-    if (submitting.current || !chosen) return;
-    submitting.current = true;
-    setBusy(true);
-    setFormError("");
-    try {
-      const latest = await getGolfAvailability(selection);
-      const stillAvailable = latest.find((slot) => slot.start_at === selection.startAt && slot.state === "available");
-      if (!stillAvailable) {
-        invalidateSelection(TIME_TAKEN);
-        return;
-      }
-      const id = await createPublicGolfReservation(selection, contact);
-      setConfirmation({
-        id, selection, slot: stillAvailable,
-        name: `${contact.first_name.trim()} ${contact.last_name.trim()}`,
-      });
-      setContact(EMPTY_GOLF_CONTACT);
-      setOpen(false);
-      changeSelection({ startAt: "" });
-    } catch (failure) {
-      if (golfAvailabilityChanged(failure)) {
-        invalidateSelection(golfError(failure, TIME_TAKEN));
+ async function reserve() {
+  if (submitting.current || !chosen) return;
+
+  submitting.current = true;
+  setBusy(true);
+  setFormError("");
+
+  try {
+    const result = await createPublicGolfReservationAction(
+      selection,
+      contact
+    );
+
+    if (!result.ok) {
+      if (result.conflict) {
+        invalidateSelection(result.message);
         refreshResources();
       } else {
-        setFormError(golfError(failure, "Could not save your reservation. Please try again."));
+        setFormError(result.message);
       }
-    } finally {
-      submitting.current = false;
-      setBusy(false);
-    }
-  }
 
+      return;
+    }
+
+    setConfirmation({
+      id: result.id,
+      selection,
+      slot: result.slot,
+      name: `${contact.first_name.trim()} ${contact.last_name.trim()}`,
+    });
+
+    if (!result.emailSent) {
+      console.warn(
+        "Reservation confirmed, but confirmation email failed."
+      );
+    }
+
+    setContact(EMPTY_GOLF_CONTACT);
+    setOpen(false);
+    changeSelection({ startAt: "" });
+
+  } catch (failure) {
+    setFormError(
+      golfError(
+        failure,
+        "Could not verify the reservation result. Please contact reception before trying again."
+      )
+    );
+  } finally {
+    submitting.current = false;
+    setBusy(false);
+  }
+}
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
