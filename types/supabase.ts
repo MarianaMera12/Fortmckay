@@ -437,13 +437,26 @@ export type Database = {
         }[];
       };
       reserve_class: {
+        Args: Database["public"]["Functions"]["reserve_class_with_confirmation"]["Args"];
+        Returns: undefined;
+      };
+      reserve_class_with_confirmation: {
         Args: {
           p_class_id: string;
           p_name: string;
           p_phone: string;
           p_email: string;
         };
-        Returns: undefined;
+        Returns: {
+          reservation_id: string;
+          name: string;
+          email: string;
+          class_name: string;
+          instructor: string;
+          class_date: string;
+          class_start_time: string;
+          class_end_time: string;
+        }[];
       };
     };
     Enums: {

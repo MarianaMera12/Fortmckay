@@ -7,7 +7,7 @@ const DATABASE_TIMEOUT_MS = 4_000;
 const BREVO_TIMEOUT_MS = 8_000;
 const RUN_BUDGET_MS = 48_000;
 const CLAIM_BUDGET_MS = 3 * DATABASE_TIMEOUT_MS + BREVO_TIMEOUT_MS + 1_000;
-const MAX_CONCURRENCY = 2;
+const MAX_CONCURRENCY = 1;
 const TWO_HOURS_MS = 2 * 60 * 60 * 1_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -95,7 +95,7 @@ async function updateReminder(
   claim: Claim,
   values: TablesUpdate<"reservations">,
 ) {
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
     .from("reservations")
     .update(values)
     .eq("id", claim.id)
@@ -104,11 +104,20 @@ async function updateReminder(
     .select("id")
     .abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS))
     .maybeSingle();
-  if (error || !data) throw new Error("Could not record the outcome of a claimed reminder");
+  if (error || !data) {
+  console.error("Gym reminder update failed", {
+    status,
+    code: error?.code ?? "NO_MATCHING_RESERVATION",
+  });
+
+  throw new Error(
+    "Could not record the outcome of a claimed reminder"
+  );
+}
 }
 
 async function revalidate(supabase: SupabaseClient<Database>, claim: Claim, config: Config) {
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
     .from("reservations")
     .select("created_at, classes!inner(date, start_time)")
     .eq("id", claim.id)
@@ -121,7 +130,14 @@ async function revalidate(supabase: SupabaseClient<Database>, claim: Claim, conf
     .eq("classes.kind", "gym")
     .abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS))
     .maybeSingle();
-  if (error) return "unavailable";
+  if (error) {
+  console.error("Gym reminder revalidation failed", {
+    status,
+    code: error.code,
+  });
+
+  return "unavailable";
+}
 
   const now = Date.now();
   const startsAt = Date.parse(claim.start_at);
@@ -144,9 +160,17 @@ Deno.serve(async (request) => {
   const config = configuration();
   if (!config) return Response.json({ error: "Invalid gym reminders configuration" }, { status: 500 });
 
-  const supabase = createClient<Database>(config.url, config.serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = createClient<Database>(
+  config.url,
+  config.serviceKey,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  }
+);
   const results = { processed: 0, sent: 0, failed: 0, skipped: 0, testMode: config.testId !== null };
   const limit = results.testMode ? 1 : config.batchSize;
   const deadline = performance.now() + RUN_BUDGET_MS;
@@ -155,25 +179,58 @@ Deno.serve(async (request) => {
   let infrastructureError = false;
 
   async function processBatch(config: Config) {
-    while (!stop && claimsRequested < limit && performance.now() + CLAIM_BUDGET_MS <= deadline) {
-      claimsRequested++;
-      try {
-        const { data, error } = await supabase.rpc("claim_gym_reminder", {
+  while (
+    !stop &&
+    claimsRequested < limit &&
+    performance.now() + CLAIM_BUDGET_MS <= deadline
+  ) {
+    claimsRequested++;
+
+    try {
+      const claimStartedAt = performance.now();
+
+      const { data, error, status } = await supabase
+        .rpc("claim_gym_reminder", {
           p_active_status: config.activeStatus,
           p_test_id: config.testId,
-        }).abortSignal(AbortSignal.timeout(DATABASE_TIMEOUT_MS));
-        if (error) throw new Error("Could not claim a gym reminder");
-        const claim = data?.[0];
-        if (!claim) {
-          stop = true;
-          return;
-        }
-        results.processed++;
-        if (config.testId !== null && claim.id !== config.testId) {
-          throw new Error("Claim returned a reservation outside test scope");
-        }
+        })
+        .abortSignal(
+          AbortSignal.timeout(DATABASE_TIMEOUT_MS)
+        );
 
-        const validity = await revalidate(supabase, claim, config);
+      if (error) {
+        console.error("Gym reminder claim failed", {
+          status,
+          code: error.code,
+          testMode: config.testId !== null,
+          claimAttempt: claimsRequested,
+          durationMs: Math.round(
+            performance.now() - claimStartedAt
+          ),
+        });
+
+        throw new Error("Could not claim a gym reminder");
+      }
+
+      // Recuperar la reserva seleccionada por la RPC.
+      const claim = data?.[0];
+
+      // No existen más reservas elegibles.
+      if (!claim) {
+        stop = true;
+        return;
+      }
+
+      results.processed++;
+
+      // Evitar procesar otras reservas en modo test.
+      if (config.testId !== null && claim.id !== config.testId) {
+        throw new Error(
+          "Claim returned a reservation outside test scope"
+        );
+      }
+
+      const validity = await revalidate(supabase, claim, config);
         if (validity !== "valid") {
           const unavailable = validity === "unavailable";
           if (unavailable) {

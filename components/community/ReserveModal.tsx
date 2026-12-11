@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
@@ -26,6 +26,7 @@ export function ReserveModal({
   const [form, setForm] = useState<ReservationInput>(EMPTY);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const [confirmation, setConfirmation] = useState<{ emailSent: boolean } | null>(null);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function ReserveModal({
   const classId = gymClass.id;
 
   async function submit() {
-    if (busy) return;
+    if (submitting.current) return;
     if (!form.name.trim() || !form.phone.trim() || !form.email.trim()) {
       setError("Please fill in your name, phone and email.");
       return;
@@ -47,6 +48,7 @@ export function ReserveModal({
       setError("That email address doesn't look right.");
       return;
     }
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -60,6 +62,7 @@ export function ReserveModal({
     } catch {
       setError("Could not verify your reservation. Please contact reception before trying again.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -77,8 +80,8 @@ export function ReserveModal({
           </p>
           <p className="max-w-xs text-[13.5px] text-black/50">
             {confirmation.emailSent
-              ? "We sent you a confirmation email. See you there!"
-              : "We couldn't send a confirmation email, but your spot is still reserved."}
+              ? "Your confirmation email was submitted for delivery. See you there!"
+              : "Your spot is still reserved. We couldn't confirm that the email was sent."}
           </p>
           <Button className="mt-2" onClick={onReserved}>
             <Check size={18} aria-hidden />

@@ -3,7 +3,8 @@ import "server-only";
 export async function sendEmail(
   email: string,
   subject: string,
-  message: string
+  message: string,
+  signal?: AbortSignal
 ) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
@@ -16,6 +17,7 @@ export async function sendEmail(
     "https://api.brevo.com/v3/smtp/email",
     {
       method: "POST",
+      signal,
       headers: {
         "api-key": apiKey,
         "Content-Type": "application/json",

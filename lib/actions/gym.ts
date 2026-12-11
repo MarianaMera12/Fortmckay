@@ -1,6 +1,6 @@
 "use server";
 
-import { sendGymClassConfirmation } from "@/lib/notifications/gym";
+import { sendGymClassConfirmation, type GymClassConfirmation } from "@/lib/notifications/gym";
 import { createClient } from "@/lib/supabase/server";
 import type { ReservationInput } from "@/lib/types";
 import { isValidEmail } from "@/lib/utils";
@@ -37,7 +37,7 @@ export async function createGymClassReservationAction(classId: string, input: Re
 
   try {
     const supabase = await createClient();
-    const { error } = await supabase.rpc("reserve_class", {
+    const { data, error } = await supabase.rpc("reserve_class_with_confirmation", {
       p_class_id: classId,
       p_name: name,
       p_phone: phone,
@@ -45,19 +45,17 @@ export async function createGymClassReservationAction(classId: string, input: Re
     });
     if (error) return { ok: false, message: reservationError(error.message) } as const;
 
-    try {
-      const { data: gymClass, error: classError } = await supabase
-        .from("classes")
-        .select("name, instructor, date, start_time, end_time")
-        .eq("id", classId)
-        .eq("kind", "gym")
-        .single();
-      if (classError) throw classError;
+    const booking = data?.[0] as GymClassConfirmation | undefined;
+    if (!booking?.reservation_id) {
+      return { ok: false, message: "Could not verify your reservation. Please contact reception before trying again." } as const;
+    }
 
-      await sendGymClassConfirmation({ name, email, gymClass });
+    try {
+      await sendGymClassConfirmation(booking);
+      console.info("Gym class confirmation accepted by Brevo:", booking.reservation_id);
       return { ok: true, emailSent: true } as const;
-    } catch (error) {
-      console.error("Gym class confirmation email failed:", error instanceof Error ? error.message : "Could not load class details");
+    } catch {
+      console.error("Gym class confirmation could not be verified:", booking.reservation_id);
       return { ok: true, emailSent: false } as const;
     }
   } catch {
