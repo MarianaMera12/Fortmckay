@@ -15,6 +15,13 @@ corre los archivos nuevos en `supabase/migrations/` (en orden) en el SQL
 Editor — `schema.sql` solo refleja el estado completo para instalaciones
 nuevas.
 
+Consulta la [integración de Golf](docs/golf-integration.md) para el modelo de datos,
+los permisos del personal, el traslado de reservas anteriores y las pruebas.
+
+El [informe técnico de Gym](docs/Informe_tecnico_Fort_McKay.docx) documenta la
+rama histórica `AddOn_historicoPersonas`. Se conserva con su
+[generador](docs/build_handover.py) y su [anexo SQL de solo lectura](docs/verificar_supabase.sql).
+
 ## Rutas
 - `/` portal publico: calendario semanal + reservas sin cuenta.
 - `/login` acceso staff (Supabase Auth, email + password).

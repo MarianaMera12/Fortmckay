@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ReserveModal } from "@/components/community/ReserveModal";
 import { Button } from "@/components/ui/Button";
@@ -51,11 +52,11 @@ export function PublicSchedule() {
           onClick={() => setOffset((o) => Math.max(0, o - 1))}
           aria-label="Previous week"
         >
-          ‹
+          <ChevronLeft size={18} aria-hidden />
         </Button>
         <span className="text-[15.5px]">{weekLabel(weekStart)}</span>
         <Button variant="ghost" onClick={() => setOffset((o) => o + 1)} aria-label="Next week">
-          ›
+          <ChevronRight size={18} aria-hidden />
         </Button>
       </div>
 
@@ -84,14 +85,15 @@ export function PublicSchedule() {
                         {past
                           ? "Class ended"
                           : full
-                          ? `Class full · ${c.reserved}/${c.capacity}`
-                          : `${c.reserved}/${c.capacity} reserved · ${c.capacity - c.reserved} left`}
+                            ? `Class full · ${c.reserved}/${c.capacity}`
+                            : `${c.reserved}/${c.capacity} reserved · ${c.capacity - c.reserved} left`}
                       </span>
                       <Button
                         variant="gold"
                         disabled={full || past}
                         onClick={() => setSelected(c)}
                       >
+                        <CalendarPlus size={16} aria-hidden />
                         Reserve
                       </Button>
                     </div>
@@ -99,7 +101,9 @@ export function PublicSchedule() {
                 );
               })}
               {d.items.length === 0 && (
-                <li className="py-2 text-[13.5px] text-black/35">No classes scheduled.</li>
+                <li className="py-2 text-[13.5px] text-black/35">
+                  No classes scheduled.
+                </li>
               )}
             </ul>
           </section>

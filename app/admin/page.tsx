@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AttendanceChart } from "@/components/admin/AttendanceChart";
+import { DashboardSkeleton } from "@/components/admin/DashboardSkeleton";
 import { QuickCheckIn } from "@/components/admin/QuickCheckIn";
 import { Card, CardTitle } from "@/components/ui/Card";
 import { StatusChip } from "@/components/ui/StatusChip";
@@ -66,29 +67,42 @@ export default function DashboardPage() {
   const [openSessions, setOpenSessions] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [attendanceError, setAttendanceError] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [timeframe, setTimeframe] = useState<AttendanceTimeframe>("Daily");
   const [selectedDate, setSelectedDate] = useState(() =>
     getPeriodStart(new Date(), "Daily")
   );
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: AbortSignal) => {
     const [s, a, c] = await Promise.all([
       getDashboardStats(timeframe, selectedDate),
       listRecentActivity(8),
       listClassesForDate(new Date()),
     ]);
-    setStats(s);
-    setActivity(a);
-    setTodayClasses(c);
     const memberIds = a
       .map((row) => row.members?.id)
       .filter((id): id is string => Boolean(id));
-    setOpenSessions(await getOpenSessions(memberIds));
+    const sessions = await getOpenSessions(memberIds);
+    if (signal?.aborted) return;
+    setStats(s);
+    setActivity(a);
+    setTodayClasses(c);
+    setOpenSessions(sessions);
   }, [timeframe, selectedDate]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    const controller = new AbortController();
+    setLoadError(false);
+    void load(controller.signal).catch(() => {
+      if (!controller.signal.aborted) setLoadError(true);
+    });
+    return () => controller.abort();
+  }, [load, refreshKey]);
+
+  function refreshDashboard() {
+    setRefreshKey((key) => key + 1);
+  }
 
   async function toggleAttendance(memberId: string) {
     setBusyId(memberId);
@@ -97,7 +111,7 @@ export default function DashboardPage() {
       const sessionId = openSessions[memberId];
       if (sessionId) await checkOut(sessionId);
       else await checkIn(memberId);
-      await load();
+      refreshDashboard();
     } catch {
       setAttendanceError("Could not update attendance. Please try again.");
     } finally {
@@ -115,11 +129,30 @@ export default function DashboardPage() {
     getPeriodStart(selectedDate, timeframe).getTime() >=
     getPeriodStart(new Date(), timeframe).getTime();
 
+  const header = <PageHeader title="Dashboard" subtitle="Here is today's gym overview." />;
+  const errorNotice = loadError && (
+    <Card className="flex flex-wrap items-center gap-3">
+      <p role="alert" className="text-sm text-danger">Could not load the dashboard. Please try again.</p>
+      <Button type="button" variant="ghost" onClick={refreshDashboard}>Retry</Button>
+    </Card>
+  );
+
+  if (!stats) {
+    if (!loadError) return <DashboardSkeleton />;
+    return (
+      <>
+        {header}
+        <div className="px-8 py-6">{errorNotice}</div>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title="Dashboard" subtitle="Here is today's gym overview." />
+      {header}
 
       <div className="flex flex-col gap-5 px-8 py-6">
+        {errorNotice}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {kpis.map((k) => (
             <Card key={k.label}>
@@ -132,7 +165,12 @@ export default function DashboardPage() {
 
         <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
           <Card>
-            <CardTitle>Recent check-ins</CardTitle>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <CardTitle>Recent check-ins</CardTitle>
+              <Link href="/admin/checkin" className="text-sm text-[#705b2c] underline">
+                All check-ins
+              </Link>
+            </div>
             {attendanceError && (
               <p className="mb-3 text-[13.5px] text-danger">{attendanceError}</p>
             )}
@@ -159,7 +197,7 @@ export default function DashboardPage() {
                     <StatusChip inside={inside} />
                     {inside && memberId && (
                       <Button
-                        variant="primary"
+                        variant="gold"
                         disabled={busyId === memberId}
                         onClick={() => void toggleAttendance(memberId)}
                       >
@@ -181,21 +219,21 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-5">
             <Card>
               <CardTitle>Quick check-in</CardTitle>
-              <QuickCheckIn onChanged={load} />
+              <QuickCheckIn onChanged={refreshDashboard} />
             </Card>
 
             <Card>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-medium">Today&apos;s classes</h2>
-                <Link href="/admin/calendar" className="text-[13.5px] text-blue">
+                <Link href="/admin/calendar" className="text-[13.5px] text-[#705b2c]">
                   View schedule
                 </Link>
               </div>
               <ul className="flex flex-col gap-3">
-                {todayClasses.map((c, i) => (
+                {todayClasses.map((c) => (
                   <li
                     key={c.id}
-                    className={`rounded-xl p-4 text-white ${i % 2 ? "bg-gold" : "bg-blue"}`}
+                    className="rounded-xl bg-gold p-4 text-ink"
                   >
                     <p className="text-[13.5px] opacity-90">
                       ◷ {formatTime(c.start_time)} · ◍ {c.instructor}
@@ -255,7 +293,7 @@ export default function DashboardPage() {
                   setTimeframe(nextTimeframe);
                   setSelectedDate((date) => getPeriodStart(date, nextTimeframe));
                 }}
-                className="rounded-md border border-gray-300 bg-white py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="rounded-md border border-gray-300 bg-white py-2 px-4 focus:outline-none focus:ring-2 focus:ring-gold">
                 <option>Daily</option>
                 <option>Weekly</option>
                 <option>Monthly</option>

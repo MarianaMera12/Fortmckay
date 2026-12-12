@@ -129,7 +129,7 @@ export function ClassFormModal({
         <Button variant="ghost" className="flex-1" onClick={onClose}>
           Cancel
         </Button>
-        <Button className="flex-1" disabled={busy} onClick={() => void save()}>
+        <Button variant="gold" className="flex-1" disabled={busy} onClick={() => void save()}>
           {busy ? "Saving…" : "Save class"}
         </Button>
       </div>

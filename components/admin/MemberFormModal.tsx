@@ -188,11 +188,11 @@ export function MemberFormModal({ open, member, onClose, onSaved }: Props) {
               Cancel
             </Button>
             {isEdit ? (
-              <Button className="flex-1" disabled={busy} onClick={() => void saveExisting()}>
+              <Button variant="gold" className="flex-1" disabled={busy} onClick={() => void saveExisting()}>
                 {busy ? "Saving…" : "Save member"}
               </Button>
             ) : (
-              <Button className="flex-1" onClick={continueToWaiver}>
+              <Button variant="gold" className="flex-1" onClick={continueToWaiver}>
                 Continue to waiver
               </Button>
             )}
@@ -244,7 +244,7 @@ export function MemberFormModal({ open, member, onClose, onSaved }: Props) {
             <Button variant="danger" className="flex-1" disabled={busy} onClick={decline}>
               I decline
             </Button>
-            <Button variant="blue" className="flex-1" disabled={busy} onClick={() => void accept()}>
+            <Button variant="gold" className="flex-1" disabled={busy} onClick={() => void accept()}>
               {busy ? "Saving…" : "I accept"}
             </Button>
           </div>

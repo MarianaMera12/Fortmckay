@@ -1,7 +1,7 @@
 export function StatusChip({ inside }: { inside: boolean }) {
   return (
     <span
-      className={`rounded-md px-3 py-1.5 text-[11.5px] tracking-widest text-white ${inside ? "bg-gold" : "bg-blue"}`}
+      className={`rounded-md px-3 py-1.5 text-[11.5px] tracking-widest text-ink ${inside ? "bg-gold" : "bg-black/5"}`}
     >
       {inside ? "INSIDE" : "LEFT"}
     </span>

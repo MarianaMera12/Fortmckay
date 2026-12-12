@@ -1,6 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { IconAction } from "@/components/admin/IconAction";
+import { SkeletonBlock, TableSkeleton } from "@/components/admin/AdminSkeleton";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { ClassFormModal } from "@/components/admin/ClassFormModal";
 import { ReservationsModal } from "@/components/admin/ReservationsModal";
@@ -23,6 +26,8 @@ export default function CalendarPage() {
   const [editing, setEditing] = useState<ClassWithCount | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [viewing, setViewing] = useState<ClassWithCount | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
 
   const weekStart = useMemo(
@@ -30,28 +35,36 @@ export default function CalendarPage() {
     [offset]
   );
 
-  const load = useCallback(() => {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
     setError("");
     listWeekClasses(weekStart)
       .then((rows) => {
+        if (!active) return;
         setClasses(rows);
         setViewing((current) =>
           current ? rows.find((gymClass) => gymClass.id === current.id) ?? current : null
         );
       })
       .catch(() => {
+        if (!active) return;
         setClasses([]);
         setError("Could not load classes. Please try again.");
-      });
-  }, [weekStart]);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [weekStart, revision]);
 
-  useEffect(load, [load]);
+  function reload() {
+    setRevision((value) => value + 1);
+  }
 
   async function remove(c: ClassWithCount) {
     if (!confirm(`Delete "${c.name}"? Its reservations will be removed too.`)) return;
     try {
       await deleteClass(c.id);
-      load();
+      reload();
     } catch {
       setError("Could not delete this class. Please try again.");
     }
@@ -72,24 +85,25 @@ export default function CalendarPage() {
     <>
       <PageHeader title="Classes calendar" subtitle="Here is the weekly classes overview." />
 
-      <div className="flex flex-col gap-5 px-8 py-6">
+      <div className="flex flex-col gap-5 px-4 py-6 sm:px-8">
         <div className="flex flex-wrap items-center gap-3.5">
           <Button variant="ghost" onClick={() => setOffset((o) => o - 1)}>
-            ‹
+            <ChevronLeft size={18} aria-hidden />
           </Button>
           <span className="text-[15.5px]">{weekLabel(weekStart)}</span>
           <Button variant="ghost" onClick={() => setOffset((o) => o + 1)}>
-            ›
+            <ChevronRight size={18} aria-hidden />
           </Button>
           <Button
             variant="gold"
-            className="ml-auto"
+            className="w-full sm:ml-auto sm:w-auto"
             onClick={() => {
               setEditing(null);
               setFormOpen(true);
             }}
           >
-            ＋ Add class
+            <Plus size={18} aria-hidden />
+            Add class
           </Button>
         </div>
 
@@ -97,13 +111,17 @@ export default function CalendarPage() {
           {days.map((d) => (
             <div
               key={d.key}
-              className="min-h-[200px] rounded-card border border-black/5 bg-white p-3.5"
+              className="rounded-card sm:min-h-[200px] border border-black/5 bg-white p-3.5"
             >
               <p className="border-b border-black/5 pb-2.5 text-center">
                 <span className="block text-[14.5px] text-gold">{d.label}</span>
                 <span className="block text-sm text-black/45">{d.num}</span>
               </p>
-              <ul className="mt-3 flex flex-col gap-2.5">
+              {loading ? (
+                <div aria-hidden="true" className="mt-3 motion-safe:animate-pulse">
+                  <SkeletonBlock className="h-16 w-full rounded-xl" />
+                </div>
+              ) : <ul className="mt-3 flex flex-col gap-2.5">
                 {d.items.map((c) => (
                   <li key={c.id}>
                     <button
@@ -120,14 +138,16 @@ export default function CalendarPage() {
                     </button>
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </div>
           ))}
         </div>
 
         <Card>
-          {error && <p className="mb-4 text-[13.5px] text-danger">{error}</p>}
-          <table className="w-full text-left text-[14.5px]">
+          {error && <p role="alert" className="mb-4 text-[13.5px] text-danger">{error}</p>}
+          {loading && <TableSkeleton label="Loading classes…" columns={6} />}
+          {!loading && classes.length > 0 && <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-left text-[14.5px]">
             <thead>
               <tr className="text-[13px] tracking-widest text-black/45">
                 <th className="pb-2.5 font-normal">CLASS</th>
@@ -155,26 +175,17 @@ export default function CalendarPage() {
                       {c.reserved} / {c.capacity}
                     </td>
                     <td className="py-3.5 text-right">
-                      <span className="inline-flex gap-4">
-                        <button onClick={() => setViewing(c)} title="Reservations">
-                          ◉
-                        </button>
-                        <button
+                      <span className="inline-flex gap-2">
+                        <IconAction icon={Users} label="View reservations" onClick={() => setViewing(c)} />
+                        <IconAction
+                          icon={Pencil}
+                          label="Edit class"
                           onClick={() => {
                             setEditing(c);
                             setFormOpen(true);
                           }}
-                          title="Edit"
-                        >
-                          ✎
-                        </button>
-                        <button
-                          onClick={() => void remove(c)}
-                          title="Delete"
-                          className="text-danger"
-                        >
-                          ✕
-                        </button>
+                        />
+                        <IconAction icon={Trash2} label="Delete class" danger onClick={() => void remove(c)} />
                       </span>
                     </td>
                   </tr>
@@ -182,7 +193,8 @@ export default function CalendarPage() {
               })}
             </tbody>
           </table>
-          {classes.length === 0 && (
+          </div>}
+          {!loading && !error && classes.length === 0 && (
             <p className="py-10 text-center text-[14.5px] text-black/40">
               No classes this week yet.
             </p>
@@ -197,13 +209,13 @@ export default function CalendarPage() {
         onClose={() => setFormOpen(false)}
         onSaved={() => {
           setFormOpen(false);
-          load();
+          reload();
         }}
       />
       <ReservationsModal
         gymClass={viewing}
         onClose={() => setViewing(null)}
-        onChanged={load}
+        onChanged={reload}
       />
     </>
   );
