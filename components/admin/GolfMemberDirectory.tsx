@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { TableSkeleton } from "@/components/admin/AdminSkeleton";
 import { GolfContactFields } from "@/components/community/GolfBookingFields";
 import { RowAction } from "@/components/admin/RowAction";
 import { Button } from "@/components/ui/Button";
@@ -93,7 +94,7 @@ export function GolfMemberHistory({ id, onClose }: { id: string; onClose: () => 
       subtitle={member ? `${member.email} · ${member.phone}` : undefined} onClose={onClose}>
       <h3 className="font-medium">Reservation history</h3>
       {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
-      {!history && !error && <p role="status" className="mt-3 text-sm">Loading reservations…</p>}
+      {!history && !error && <TableSkeleton label="Loading reservations…" columns={2} rows={3} className="mt-3" />}
       {history?.rows.length === 0 && <p className="mt-3 text-sm">No reservations yet.</p>}
       {history && (
         <>
@@ -141,7 +142,7 @@ export function GolfMemberDirectory() {
       </Card>
       <Card>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        {!result && !error && <p role="status" className="text-sm">Loading members…</p>}
+        {!result && !error && <TableSkeleton label="Loading Golf members…" columns={3} />}
         {result?.rows.length === 0 && <p className="text-sm">No Golf members match that search.</p>}
         {result && (
           <>

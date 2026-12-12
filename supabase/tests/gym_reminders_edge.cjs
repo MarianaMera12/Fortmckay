@@ -131,10 +131,13 @@ test("live mode handles 20 participants and skips a rescheduled class", async ()
 });
 
 test("Brevo 429 stops additional claims and records only failed outcomes", async () => {
-  const { invoke, messages, updates } = setup([reservation(1), reservation(2), reservation(3)], { providerStatus: 429 });
-  assert.deepEqual(await (await invoke()).json(), { processed: 2, sent: 0, failed: 2, skipped: 0, testMode: false });
-  assert.equal(messages.length, 2);
-  assert.ok(updates.every(row => row.reminder_state === "failed" && row.reminder_error === "Brevo HTTP 429"));
+  const { invoke, messages, updates, calls } = setup([reservation(1), reservation(2), reservation(3)], { providerStatus: 429 });
+  assert.deepEqual(await (await invoke()).json(), { processed: 1, sent: 0, failed: 1, skipped: 0, testMode: false });
+  assert.equal(calls.length, 1);
+  assert.equal(messages.length, 1);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].reminder_state, "failed");
+  assert.equal(updates[0].reminder_error, "Brevo HTTP 429");
 });
 
 test("a provider error or missing message ID is recorded without resubmission", async () => {

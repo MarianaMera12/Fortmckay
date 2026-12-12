@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { FileText, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Clock, FileText, Pencil, Trash2 } from "lucide-react";
 import { IconAction } from "@/components/admin/IconAction";
+import { TableSkeleton } from "@/components/admin/AdminSkeleton";
+import { MemberAttendanceHistoryModal } from "@/components/admin/MemberAttendanceHistoryModal";
 import { MemberFormModal } from "@/components/admin/MemberFormModal";
 import { ViewConsentModal } from "@/components/admin/ViewConsentModal";
 import { Button } from "@/components/ui/Button";
@@ -30,29 +32,38 @@ export function MemberDirectory() {
   const [editing, setEditing] = useState<Member | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [viewingConsent, setViewingConsent] = useState<Member | null>(null);
+  const [viewingAttendance, setViewingAttendance] = useState<Member | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
 
-  const load = useCallback(() => {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
     setError("");
     listMembers({ search: debounced, status, page })
       .then(({ rows, total }) => {
+        if (!active) return;
         setRows(rows);
         setTotal(total);
       })
       .catch(() => {
+        if (!active) return;
         setRows([]);
+        setTotal(0);
         setError("Could not load members. Check your connection and try again.");
-      });
-  }, [debounced, status, page]);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [debounced, status, page, revision]);
 
-  useEffect(load, [load]);
   useEffect(() => setPage(0), [debounced, status]);
 
   async function removeMember(m: Member) {
     if (!confirm(`Delete ${fullName(m)}? This cannot be undone.`)) return;
     try {
       await deleteMember(m.id);
-      load();
+      setRevision((value) => value + 1);
     } catch {
       setError("Could not delete this member. Please try again.");
     }
@@ -92,8 +103,9 @@ export function MemberDirectory() {
         </Card>
 
         <Card>
-          {error && <p className="mb-4 text-[13.5px] text-danger">{error}</p>}
-          <table className="w-full text-left">
+          {error && <p role="alert" className="mb-4 text-[13.5px] text-danger">{error}</p>}
+          {loading && <TableSkeleton label="Loading members…" columns={4} />}
+          {!loading && rows.length > 0 && <table className="w-full text-left">
             <thead>
               <tr className="text-[14.5px] text-black/45">
                 <th className="pb-2.5 font-normal">Name</th>
@@ -122,7 +134,13 @@ export function MemberDirectory() {
                     <span className="block text-black/40">{m.email ?? "—"}</span>
                   </td>
                   <td className="py-3 text-right">
-                    <span className="inline-flex gap-2">
+                    <span className="inline-flex flex-wrap justify-end gap-2">
+                      <IconAction
+                        icon={Clock}
+                        label="View Attendance History"
+                        aria-haspopup="dialog"
+                        onClick={() => setViewingAttendance(m)}
+                      />
                       <IconAction icon={FileText} label="View consent" onClick={() => setViewingConsent(m)} />
                       <IconAction
                         icon={Pencil}
@@ -138,15 +156,15 @@ export function MemberDirectory() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>}
 
-          {rows.length === 0 && (
+          {!loading && !error && rows.length === 0 && (
             <p className="py-10 text-center text-[14.5px] text-black/40">
               No members match that search.
             </p>
           )}
 
-          {pages > 1 && (
+          {!loading && pages > 1 && (
             <div className="mt-4 flex items-center justify-end gap-3 text-sm">
               <Button
                 variant="ghost"
@@ -176,7 +194,7 @@ export function MemberDirectory() {
         onClose={() => setModalOpen(false)}
         onSaved={() => {
           setModalOpen(false);
-          load();
+          setRevision((value) => value + 1);
         }}
       />
 
@@ -184,6 +202,11 @@ export function MemberDirectory() {
         open={!!viewingConsent}
         member={viewingConsent}
         onClose={() => setViewingConsent(null)}
+      />
+
+      <MemberAttendanceHistoryModal
+        member={viewingAttendance}
+        onClose={() => setViewingAttendance(null)}
       />
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SkeletonBlock, TableSkeleton } from "@/components/admin/AdminSkeleton";
 import { Pencil, RefreshCw } from "lucide-react";
 import { GolfMemberHistory } from "@/components/admin/GolfMemberDirectory";
 import { GolfReservationEditor } from "@/components/admin/GolfReservationEditor";
@@ -108,9 +109,11 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
     return () => { active = false; };
   }, [date, today, revision]);
 
-  const rows = result?.date === date ? result.rows : [];
+  const currentResult = result?.date === date ? result : undefined;
+  const loading = !currentResult && !error;
+  const rows = currentResult?.rows ?? [];
   const scheduled = rows.filter(({ status }) => status !== "cancelled" && status !== "no_show");
-  const activeToday = result?.today.filter(({ status }) => status === "confirmed" || status === "in_progress").length;
+  const activeToday = currentResult?.today.filter(({ status }) => status === "confirmed" || status === "in_progress").length;
   const confirmed = rows.filter(({ status }) => status === "confirmed").length;
   const golfers = scheduled.reduce((sum, { players_count }) => sum + players_count, 0);
   const term = search.trim().toLowerCase();
@@ -133,7 +136,9 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
         {showSummary && (
           <p className="flex items-center gap-2.5 rounded-2xl bg-[#18191f] px-4 py-2.5 text-sm text-white">
             <span className="h-2.5 w-2.5 rounded-full bg-blue" aria-hidden />
-            Active bookings today <strong className="font-semibold text-blue">{activeToday ?? "—"}</strong>
+            Active bookings today {loading ? (
+              <span aria-hidden="true" className="h-4 w-6 rounded bg-white/20 motion-safe:animate-pulse" />
+            ) : <strong className="font-semibold text-blue">{activeToday ?? "—"}</strong>}
           </p>
         )}
       </header>
@@ -141,12 +146,18 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
         {showSummary && (
           <dl className="mb-5 grid gap-3 px-1 sm:grid-cols-2 sm:gap-x-8 lg:gap-x-16">
             <div className="flex min-h-[90px] items-center justify-center gap-4 rounded-lg bg-white px-4 py-3">
-              <dt className="text-sm">Scheduled reservations<br /><strong>{result ? `${confirmed} confirmed` : "—"}</strong></dt>
-              <dd className="order-first text-5xl font-semibold tabular-nums text-ink">{result ? scheduled.length : "—"}</dd>
+              <dt className="text-sm">Scheduled reservations<br /><strong>{currentResult ? `${confirmed} confirmed` : "—"}</strong></dt>
+              <dd className="order-first text-5xl font-semibold tabular-nums text-ink">
+                {loading ? <div aria-hidden="true" className="motion-safe:animate-pulse"><SkeletonBlock className="h-11 w-14" /></div>
+                  : currentResult ? scheduled.length : "—"}
+              </dd>
             </div>
             <div className="flex min-h-[90px] items-center justify-center gap-4 rounded-lg bg-white px-4 py-3">
               <dt className="text-sm">Golfers<br /><strong>Across bookings</strong></dt>
-              <dd className="order-first text-5xl font-semibold tabular-nums text-ink">{result ? golfers : "—"}</dd>
+              <dd className="order-first text-5xl font-semibold tabular-nums text-ink">
+                {loading ? <div aria-hidden="true" className="motion-safe:animate-pulse"><SkeletonBlock className="h-11 w-14" /></div>
+                  : currentResult ? golfers : "—"}
+              </dd>
             </div>
           </dl>
         )}
@@ -175,8 +186,8 @@ export function GolfReservationsDashboard({ today, showSummary = true }: { today
             </label>
           </div>
           {(error || resourceError) && <p role="alert" className="mt-3 text-sm text-danger">{error || resourceError}</p>}
-          {!result && !error && <p role="status" className="mt-4 text-sm">Loading reservations…</p>}
-          {result && matches.length === 0 && (
+          {loading && <TableSkeleton label="Loading Golf reservations…" columns={5} className="mt-4" />}
+          {currentResult && matches.length === 0 && (
             <p role="status" className="py-8 text-center text-sm text-ink/70">
               {rows.length ? "No reservations match the filters." : "No reservations for this date."}
             </p>

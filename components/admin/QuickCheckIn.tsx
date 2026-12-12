@@ -9,7 +9,13 @@ import { searchMembers } from "@/lib/queries/members";
 import type { Member } from "@/lib/types";
 import { fullName, initials } from "@/lib/utils";
 
-export function QuickCheckIn({ onChanged }: { onChanged?: () => void }) {
+export function QuickCheckIn({
+  onChanged,
+  refreshKey,
+}: {
+  onChanged?: () => void;
+  refreshKey?: number;
+}) {
   const [term, setTerm] = useState("");
   const debounced = useDebounce(term);
   const [results, setResults] = useState<Member[]>([]);
@@ -28,8 +34,10 @@ export function QuickCheckIn({ onChanged }: { onChanged?: () => void }) {
     searchMembers(debounced)
       .then(async (rows) => {
         if (!active) return;
+        const sessions = await getOpenSessions(rows.map((r) => r.id));
+        if (!active) return;
+        setOpen(sessions);
         setResults(rows);
-        setOpen(await getOpenSessions(rows.map((r) => r.id)));
       })
       .catch(() => {
         if (active) setError("Could not search members. Please try again.");
@@ -37,7 +45,7 @@ export function QuickCheckIn({ onChanged }: { onChanged?: () => void }) {
     return () => {
       active = false;
     };
-  }, [debounced]);
+  }, [debounced, refreshKey]);
 
   async function toggle(member: Member) {
     setBusyId(member.id);

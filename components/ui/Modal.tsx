@@ -11,6 +11,7 @@ interface Props {
   children: ReactNode;
   size?: "md" | "lg";
   headerTone?: "light" | "dark";
+  manageFocus?: boolean;
 }
 
 const widths: Record<"md" | "lg", string> = {
@@ -18,10 +19,14 @@ const widths: Record<"md" | "lg", string> = {
   lg: "max-w-2xl",
 };
 
-export function Modal({ open, title, subtitle, onClose, children, size = "md", headerTone = "light" }: Props) {
+export function Modal({
+  open, title, subtitle, onClose, children, size = "md", headerTone = "light", manageFocus = false,
+}: Props) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const dark = headerTone === "dark";
+  const trapFocus = dark || manageFocus;
 
   useEffect(() => {
     if (!open) return;
@@ -33,18 +38,18 @@ export function Modal({ open, title, subtitle, onClose, children, size = "md", h
   }, [open, onClose]);
 
   useEffect(() => {
-    if (!open || !dark) return;
+    if (!open || !trapFocus) return;
     const previous = document.activeElement;
-    panel.current?.focus();
+    (manageFocus ? closeButton.current : panel.current)?.focus();
     return () => {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, [open, dark]);
+  }, [open, trapFocus, manageFocus]);
 
   if (!open) return null;
 
   function keepFocus(event: ReactKeyboardEvent<HTMLDivElement>) {
-    if (!dark || event.key !== "Tab") return;
+    if (!trapFocus || event.key !== "Tab") return;
     const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
       "a[href], button, input, select, textarea, [tabindex]",
     )).filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
@@ -73,14 +78,14 @@ export function Modal({ open, title, subtitle, onClose, children, size = "md", h
     >
       <div
         ref={panel}
-        tabIndex={dark ? -1 : undefined}
+        tabIndex={trapFocus ? -1 : undefined}
         className={`max-h-[92dvh] w-full ${widths[size]} overflow-auto rounded-[18px] bg-white ${dark ? "outline-none" : "p-5 sm:p-7"}`}
         onKeyDown={keepFocus}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`flex items-start justify-between gap-4 ${dark ? "bg-sidebar px-5 py-4 text-white sm:px-6" : "mb-1"}`}>
           <h2 id={titleId} className={dark ? "font-display text-2xl font-semibold" : "text-[22px] font-medium"}>{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close"
+          <button ref={closeButton} type="button" onClick={onClose} aria-label="Close"
             className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${dark ? "text-white/80 hover:bg-white/10" : "text-black/45 hover:bg-black/5"}`}>
             <X size={20} aria-hidden />
           </button>

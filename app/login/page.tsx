@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -14,18 +14,26 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError("");
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (error) {
+    try {
+      const { error } = await createClient().auth.signInWithPassword({ email, password });
+      if (!error) {
+        router.push("/admin");
+        return;
+      }
       setError("Incorrect email or password.");
-      return;
+    } catch {
+      setError("Could not sign in. Please try again.");
     }
-    router.push("/admin");
+    submitting.current = false;
+    setBusy(false);
   }
 
   return (
@@ -62,12 +70,13 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {error && <p className="mt-3 text-[13.5px] text-danger">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-[13.5px] text-danger">{error}</p>}
 
         <Button type="submit" disabled={busy} className="mt-6 flex w-full items-center justify-center gap-2">
-          <LogIn size={18} aria-hidden />
+          {busy ? <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden /> : <LogIn size={18} aria-hidden />}
           {busy ? "Signing in…" : "Sign in"}
         </Button>
+        <p role="status" className="sr-only">{busy && "Signing in…"}</p>
       </form>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TableSkeleton } from "@/components/admin/AdminSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { cancelReservation, listReservations } from "@/lib/queries/classes";
@@ -13,7 +14,7 @@ export function ReservationsModal({ gymClass, onClose, onChanged }: {
   onChanged: () => void;
 }) {
   const [rows, setRows] = useState<Reservation[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const classId = gymClass?.id;
@@ -51,8 +52,9 @@ export function ReservationsModal({ gymClass, onClose, onChanged }: {
   return (
     <Modal open title={gymClass.name} onClose={onClose}
       subtitle={`${gymClass.date} · ${formatTime(gymClass.start_time)} – ${formatTime(gymClass.end_time)} · ${gymClass.instructor}`}>
-      <p className="mb-3 text-sm text-black/50">{rows.length} of {gymClass.capacity} spots reserved</p>
+      {!loading && <p className="mb-3 text-sm text-black/50">{rows.length} of {gymClass.capacity} spots reserved</p>}
       {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
+      {loading && <TableSkeleton label="Loading reservations…" columns={2} rows={3} />}
       <ul className="divide-y divide-black/5">
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-[14.5px]">
@@ -68,7 +70,6 @@ export function ReservationsModal({ gymClass, onClose, onChanged }: {
         {!loading && rows.length === 0 && !error && (
           <li className="py-6 text-center text-sm text-black/40">No reservations yet.</li>
         )}
-        {loading && <li className="py-6 text-center text-sm text-black/40">Loading reservations…</li>}
       </ul>
     </Modal>
   );
